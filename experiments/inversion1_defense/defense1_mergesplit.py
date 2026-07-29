@@ -5,8 +5,8 @@ import argparse
 import numpy as np
 import torch
 
-from chisel.embedding.embed import embed_problem
-from chisel.metrics.partition import partition_scores
+from mosaic_q.embedding.embed import embed_problem
+from mosaic_q.metrics.partition import partition_scores
 from experiments.inversion1_defense.datagen_v2 import embedding_tasks
 from experiments.inversion1_defense.dataset import collate, instance_from_arrays
 from experiments.inversion1_defense.eval import _assemble, edge_prf

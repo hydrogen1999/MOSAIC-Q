@@ -8,11 +8,11 @@ from pathlib import Path
 import dimod
 import numpy as np
 
-from chisel.attack.coefficients import deaggregate
-from chisel.attack.structure import refine_with_h
-from chisel.embedding.embed import embed_problem
-from chisel.metrics.partition import partition_scores
-from chisel.metrics.recovery import match_chains
+from mosaic_q.attack.coefficients import deaggregate
+from mosaic_q.attack.structure import refine_with_h
+from mosaic_q.embedding.embed import embed_problem
+from mosaic_q.metrics.partition import partition_scores
+from mosaic_q.metrics.recovery import match_chains
 
 from experiments.image_seg.decode import align_pixels, infer_weight_nomap, weight_rel_err
 from experiments.image_seg.generator import image_seg_qubo
@@ -64,7 +64,7 @@ def main() -> None:
     dims_list = [int(x) for x in args.dims.split(",")]
 
     print(f"image-seg structured NO-MAP inversion on {CHIP} (classical, 0 QPU)", file=sys.stderr)
-    print("clean = decoder on exact QUBO; rec = decoder on CHISEL-recovered QUBO.\n", file=sys.stderr)
+    print("clean = decoder on exact QUBO; rec = decoder on MOSAIC-Q-recovered QUBO.\n", file=sys.stderr)
     rows = []
     for dims in dims_list:
         for seed in range(args.seeds):

@@ -1,9 +1,9 @@
 import json, os
 import numpy as np
 from collections import defaultdict
-from chisel.embedding.embed import embed_problem
-from chisel.attack.structure import refine_with_h
-from chisel.metrics.partition import partition_scores
+from mosaic_q.embedding.embed import embed_problem
+from mosaic_q.attack.structure import refine_with_h
+from mosaic_q.metrics.partition import partition_scores
 from experiments.inversion1_defense.datagen_v2 import embedding_tasks
 from experiments.inversion1_defense.harness import defended_ei, baseline_channels
 

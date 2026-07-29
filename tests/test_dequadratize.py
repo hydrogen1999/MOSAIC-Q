@@ -1,7 +1,7 @@
 import pytest
 
-from chisel.attack.dequadratize import dequadratize, expand, infer_ancillas, infer_penalty
-from chisel.quadratize import quadratize, random_hubo
+from mosaic_q.attack.dequadratize import dequadratize, expand, infer_ancillas, infer_penalty
+from mosaic_q.quadratize import quadratize, random_hubo
 
 pytestmark = pytest.mark.filterwarnings("ignore::DeprecationWarning")
 

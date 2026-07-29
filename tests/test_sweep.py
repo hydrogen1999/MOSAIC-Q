@@ -1,4 +1,4 @@
-from chisel.eval.sweep import aggregate, sweep
+from mosaic_q.eval.sweep import aggregate, sweep
 
 TINY = {
     "families": ["complete"],
@@ -20,7 +20,7 @@ def test_sweep_records_chain_structure() -> None:
         assert row["max_chain_len"] >= 1
         assert row["chain_strength"] > 0  # Ocean's uniform_torque_compensation
 
-def test_chisel_survives_gauge_at_sweep_scale() -> None:
+def test_mosaic_q_survives_gauge_at_sweep_scale() -> None:
     rows, _ = sweep(**TINY)
     gauge = {r["method"]: r["edge_f1"] for r in rows if r["regime"] == "gauge"}
     assert gauge["adaptive"] >= 0.9  # |J| is gauge-invariant

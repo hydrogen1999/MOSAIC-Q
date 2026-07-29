@@ -2,14 +2,14 @@ import random
 
 import networkx as nx
 
-from chisel.embedding import (
+from mosaic_q.embedding import (
     add_decoys,
     contract_with_key,
     embed_problem,
     physical_gauge,
     randomize_chain_strength,
 )
-from chisel.problems import ising_energy, maxcut_ising
+from mosaic_q.problems import ising_energy, maxcut_ising
 
 CS = 2.0
 

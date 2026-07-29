@@ -2,10 +2,10 @@ import sys
 from dataclasses import replace
 import numpy as np
 import networkx as nx
-from chisel.embedding.embed import embed_problem
-from chisel.attack.structure import refine_with_h, support_components
-from chisel.attack.support import refuted_chain_edges
-from chisel.metrics.partition import partition_scores
+from mosaic_q.embedding.embed import embed_problem
+from mosaic_q.attack.structure import refine_with_h, support_components
+from mosaic_q.attack.support import refuted_chain_edges
+from mosaic_q.metrics.partition import partition_scores
 from experiments.image_seg.chain_recovery import refine_structure_aware
 from experiments.image_seg.generator import image_seg_qubo
 from experiments.portfolio.generator import dwave_portfolio

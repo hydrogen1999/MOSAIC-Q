@@ -1,9 +1,9 @@
 import networkx as nx
 import numpy as np
 
-from chisel.embedding import embed_problem
-from chisel.embedding.embed import canonical_edge, target_graph
-from chisel.problems import mis_ising
+from mosaic_q.embedding import embed_problem
+from mosaic_q.embedding.embed import canonical_edge, target_graph
+from mosaic_q.problems import mis_ising
 
 def refute(present: set, ei, target):
 

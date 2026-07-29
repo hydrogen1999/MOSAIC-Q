@@ -9,9 +9,9 @@ import dimod
 import numpy as np
 import torch
 
-from chisel.attack.coefficients import deaggregate
-from chisel.embedding.embed import embed_problem
-from chisel.metrics.recovery import match_chains
+from mosaic_q.attack.coefficients import deaggregate
+from mosaic_q.embedding.embed import embed_problem
+from mosaic_q.metrics.recovery import match_chains
 from experiments.inversion1_defense.dataset import collate as collate1
 from experiments.inversion1_defense.dataset import instance_from_arrays
 from experiments.inversion1_defense.eval import chain_ari, chains_from_scores

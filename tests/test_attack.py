@@ -2,11 +2,11 @@ import inspect
 
 import networkx as nx
 
-import chisel.attack.chains as chains_mod
-from chisel.attack import ChainInferConfig, contract, infer_chains, two_means_threshold
-from chisel.embedding import embed_problem, physical_gauge
-from chisel.metrics import edge_prf, recovered_logical_edges
-from chisel.problems import maxcut_ising
+import mosaic_q.attack.chains as chains_mod
+from mosaic_q.attack import ChainInferConfig, contract, infer_chains, two_means_threshold
+from mosaic_q.embedding import embed_problem, physical_gauge
+from mosaic_q.metrics import edge_prf, recovered_logical_edges
+from mosaic_q.problems import maxcut_ising
 
 CS = 2.0
 

@@ -1,7 +1,7 @@
 import networkx as nx
 import pytest
 
-from chisel.data import list_graphs, load_graph
+from mosaic_q.data import list_graphs, load_graph
 
 SYNTH = ["complete", "er", "geometric", "sbm"]
 REAL = ["karate", "florentine", "lesmis"]
@@ -45,7 +45,7 @@ def test_real_subgraphs_are_independent_hosts_with_real_structure() -> None:
 
     import networkx as nx
 
-    from chisel.data import load_graph
+    from mosaic_q.data import load_graph
 
     hosts = [load_graph("lesmis_sub", seed=s, n=20) for s in range(6)]
     assert len({frozenset(g.edges()) for g in hosts}) > 1, "hosts must actually differ"

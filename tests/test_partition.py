@@ -1,10 +1,10 @@
 import networkx as nx
 import pytest
 
-from chisel.attack.structure import refine_with_h
-from chisel.embedding import embed_problem
-from chisel.metrics.partition import partition_scores, singleton_baseline
-from chisel.problems import mis_ising
+from mosaic_q.attack.structure import refine_with_h
+from mosaic_q.embedding import embed_problem
+from mosaic_q.metrics.partition import partition_scores, singleton_baseline
+from mosaic_q.problems import mis_ising
 
 pytestmark = pytest.mark.filterwarnings("ignore::DeprecationWarning")
 

@@ -1,5 +1,5 @@
 import numpy as np
-from chisel.embedding.embed import embed_problem, canonical_edge
+from mosaic_q.embedding.embed import embed_problem, canonical_edge
 from experiments.inversion1_defense.datagen_v2 import embedding_tasks
 from experiments.inversion1_defense.harness import defended_ei
 

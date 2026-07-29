@@ -1,7 +1,7 @@
 import json, os
 import numpy as np
 from collections import defaultdict
-from chisel.embedding.embed import embed_problem, canonical_edge
+from mosaic_q.embedding.embed import embed_problem, canonical_edge
 from experiments.inversion1_defense.datagen_v2 import embedding_tasks
 from experiments.inversion1_defense.harness import _hardware_edges
 

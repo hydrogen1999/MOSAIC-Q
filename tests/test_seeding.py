@@ -1,6 +1,6 @@
 import random
 
-from chisel.seeding import set_global_seed
+from mosaic_q.seeding import set_global_seed
 
 def test_seed_is_reproducible() -> None:
     set_global_seed(123)

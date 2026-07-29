@@ -2,7 +2,7 @@ from collections import defaultdict
 
 import numpy as np
 
-from chisel.embedding.embed import embed_problem
+from mosaic_q.embedding.embed import embed_problem
 from experiments.image_seg.generator import image_seg_qubo
 from experiments.inversion1_defense.harness import apply_defense, defended_ei, featurize
 
@@ -81,8 +81,8 @@ def test_D3_constrained_only_reduces_uniform_within_no_flip():
 def test_D5_breaks_h_grouping_and_preserves_logical_bias():
     from collections import defaultdict as dd
 
-    from chisel.attack.structure import refine_with_h
-    from chisel.metrics.partition import partition_scores
+    from mosaic_q.attack.structure import refine_with_h
+    from mosaic_q.metrics.partition import partition_scores
     from experiments.inversion1_defense.harness import defended_ei
     from experiments.portfolio.generator import dwave_portfolio
     bqm, _, _ = dwave_portfolio(8, seed=0)                  # informative h -> h-grouping is the channel

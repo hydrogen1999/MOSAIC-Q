@@ -7,7 +7,7 @@ import sys
 sys.path[:0] = ["src", "."]
 import numpy as np
 
-from chisel.embedding.embed import embed_problem
+from mosaic_q.embedding.embed import embed_problem
 from experiments.inversion1_defense.datagen_v2 import mk_maxcut, mk_mis
 from experiments.inversion1_defense.harness import defended_ei
 from experiments.inversion2_neural.pipeline import inv1_chains, load_v3

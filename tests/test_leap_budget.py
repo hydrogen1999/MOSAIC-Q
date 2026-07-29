@@ -3,8 +3,8 @@ import json
 import dimod
 import pytest
 
-from chisel.leap.budget import BudgetExceeded, QpuBudget, estimate_access_us
-from chisel.leap.guarded import GuardedSampler
+from mosaic_q.leap.budget import BudgetExceeded, QpuBudget, estimate_access_us
+from mosaic_q.leap.guarded import GuardedSampler
 
 pytestmark = pytest.mark.filterwarnings("ignore::DeprecationWarning")
 

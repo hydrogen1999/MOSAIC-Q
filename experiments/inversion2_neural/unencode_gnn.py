@@ -9,7 +9,7 @@ import torch
 import torch.nn.functional as F
 from sklearn.metrics import adjusted_mutual_info_score, f1_score
 
-from chisel.embedding.embed import embed_problem
+from mosaic_q.embedding.embed import embed_problem
 from experiments.inversion1_defense.harness import defended_ei
 from experiments.inversion2_neural.dataset import _graph_arrays, labels_from
 from experiments.inversion2_neural.model import NodeGroupGNN, _mlp, group_from_embeddings, pair_loss

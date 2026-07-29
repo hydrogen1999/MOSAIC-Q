@@ -8,11 +8,11 @@ from pathlib import Path
 import dimod
 import numpy as np
 
-from chisel.attack.coefficients import deaggregate
-from chisel.attack.structure import refine_with_h
-from chisel.embedding.embed import embed_problem
-from chisel.metrics.partition import partition_scores
-from chisel.metrics.recovery import match_chains
+from mosaic_q.attack.coefficients import deaggregate
+from mosaic_q.attack.structure import refine_with_h
+from mosaic_q.embedding.embed import embed_problem
+from mosaic_q.metrics.partition import partition_scores
+from mosaic_q.metrics.recovery import match_chains
 
 from experiments.image_seg.chain_recovery import refine_structure_aware
 from experiments.image_seg.decode import align_pixels, infer_weight_nomap, weight_rel_err

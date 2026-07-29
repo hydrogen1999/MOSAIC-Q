@@ -2,12 +2,12 @@ import networkx as nx
 import numpy as np
 import pytest
 
-from chisel.applayer import (
+from mosaic_q.applayer import (
     add_cloned_decoys,
     add_logical_decoys,
     add_model_matched_decoys,
 )
-from chisel.data import load_graph
+from mosaic_q.data import load_graph
 
 pytestmark = pytest.mark.filterwarnings("ignore::DeprecationWarning")
 

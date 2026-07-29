@@ -10,7 +10,7 @@ from sklearn.ensemble import (ExtraTreesClassifier, GradientBoostingClassifier, 
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 
-from chisel.embedding.embed import embed_problem
+from mosaic_q.embedding.embed import embed_problem
 from experiments.inversion1_defense.harness import defended_ei
 from experiments.inversion2_neural.dataset import generate, labels_from, size_split
 from experiments.inversion2_neural.deep_tabular import FTTransformer, ResMLP, TunedMLP, train_scorer

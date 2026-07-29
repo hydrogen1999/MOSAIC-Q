@@ -1,14 +1,14 @@
 import networkx as nx
 import pytest
 
-from chisel.attack.structure import (
+from mosaic_q.attack.structure import (
     h_group_chains,
     refine_with_h,
     repeated_atoms,
     support_components,
 )
-from chisel.embedding import embed_problem, physical_gauge, randomize_chain_strength
-from chisel.problems import maxcut_ising, mis_ising
+from mosaic_q.embedding import embed_problem, physical_gauge, randomize_chain_strength
+from mosaic_q.problems import maxcut_ising, mis_ising
 
 pytestmark = pytest.mark.filterwarnings("ignore::DeprecationWarning")
 
@@ -65,7 +65,7 @@ def test_spike_selects_by_magnitude_not_by_count_and_the_guard_does_not_fire_on_
 
     from collections import Counter
 
-    from chisel.attack.chains import spike_edges
+    from mosaic_q.attack.chains import spike_edges
 
     for seed in range(3):
         ei, gt = _mis(seed)

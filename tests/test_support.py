@@ -1,10 +1,10 @@
 import networkx as nx
 import pytest
 
-from chisel.attack.support import refuted_chain_edges, support_evidence
-from chisel.embedding import embed_problem, physical_gauge, randomize_chain_strength
-from chisel.embedding.embed import EmbeddedIsing
-from chisel.problems import maxcut_ising, mis_ising
+from mosaic_q.attack.support import refuted_chain_edges, support_evidence
+from mosaic_q.embedding import embed_problem, physical_gauge, randomize_chain_strength
+from mosaic_q.embedding.embed import EmbeddedIsing
+from mosaic_q.problems import maxcut_ising, mis_ising
 
 pytestmark = pytest.mark.filterwarnings("ignore::DeprecationWarning")
 

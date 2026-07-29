@@ -7,10 +7,10 @@ from typing import Any
 import networkx as nx
 import numpy as np
 
-from chisel.attack.structure import refine_with_h, support_components
-from chisel.attack.support import refuted_chain_edges
-from chisel.embedding.embed import canonical_edge
-from chisel.metrics.partition import partition_scores
+from mosaic_q.attack.structure import refine_with_h, support_components
+from mosaic_q.attack.support import refuted_chain_edges
+from mosaic_q.embedding.embed import canonical_edge
+from mosaic_q.metrics.partition import partition_scores
 from experiments.image_seg.chain_recovery import refine_structure_aware
 
 import functools
@@ -18,7 +18,7 @@ import functools
 @functools.lru_cache(maxsize=2)
 def _hardware_edges(hardware: str, m: int) -> frozenset:
 
-    from chisel.embedding.embed import target_graph
+    from mosaic_q.embedding.embed import target_graph
     t = target_graph(hardware, m)
     return frozenset(canonical_edge((int(a), int(b))) for a, b in t.edges())
 

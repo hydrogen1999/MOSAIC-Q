@@ -8,7 +8,7 @@ from collections import defaultdict
 import numpy as np
 import torch
 
-from chisel.embedding.embed import embed_problem
+from mosaic_q.embedding.embed import embed_problem
 from experiments.inversion1_defense.harness import defended_ei
 from experiments.inversion2_neural.dataset import generate, labels_from, size_split
 from experiments.inversion2_neural.eval import grouping_ari

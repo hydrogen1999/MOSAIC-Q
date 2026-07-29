@@ -9,7 +9,7 @@ import numpy as np
 from sklearn.metrics import adjusted_mutual_info_score as AMI
 from sklearn.metrics import adjusted_rand_score as ARI
 
-from chisel.embedding.embed import embed_problem
+from mosaic_q.embedding.embed import embed_problem
 from experiments.inversion1_defense.harness import defended_ei
 from experiments.inversion2_neural.dataset import generate, labels_from
 from experiments.inversion2_neural.pipeline import (CHIP, HERE, M, inv1_chains, load_decoder, load_v3,

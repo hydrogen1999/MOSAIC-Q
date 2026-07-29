@@ -8,11 +8,11 @@ from pathlib import Path
 import dimod
 import numpy as np
 
-from chisel.attack.coefficients import deaggregate
-from chisel.attack.structure import refine_with_h
-from chisel.embedding.embed import embed_problem
-from chisel.metrics.partition import partition_scores
-from chisel.metrics.recovery import match_chains
+from mosaic_q.attack.coefficients import deaggregate
+from mosaic_q.attack.structure import refine_with_h
+from mosaic_q.embedding.embed import embed_problem
+from mosaic_q.metrics.partition import partition_scores
+from mosaic_q.metrics.recovery import match_chains
 
 from experiments.portfolio.decode import recover_sigma, rel_err_upto_scale
 from experiments.portfolio.generator import dwave_portfolio
@@ -73,7 +73,7 @@ def main() -> None:
     ns = [int(x) for x in args.n.split(",")]
 
     print(f"structured NO-MAP second inversion on {CHIP} (classical, 0 QPU)", file=sys.stderr)
-    print("clean = decoder on the exact QUBO; rec = decoder on the CHISEL-recovered QUBO.\n",
+    print("clean = decoder on the exact QUBO; rec = decoder on the MOSAIC-Q-recovered QUBO.\n",
           file=sys.stderr)
     rows = []
     for n in ns:

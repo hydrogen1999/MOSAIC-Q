@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from chisel.metrics.partition import partition_scores
+from mosaic_q.metrics.partition import partition_scores
 
 def _assemble(n_nodes: int, edges: np.ndarray, selected: np.ndarray,
               order: np.ndarray | None, cannot_link: np.ndarray | None) -> list[frozenset]:

@@ -5,8 +5,8 @@ from typing import Any
 
 import networkx as nx
 
-from chisel.attack.structure import support_components
-from chisel.attack.support import refuted_chain_edges
+from mosaic_q.attack.structure import support_components
+from mosaic_q.attack.support import refuted_chain_edges
 
 def detect_chain_value(ei) -> float:
 

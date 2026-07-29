@@ -10,8 +10,8 @@ import dimod
 import networkx as nx
 import numpy as np
 
-from chisel.embedding.embed import embed_problem
-from chisel.problems import maxcut_ising, mis_ising
+from mosaic_q.embedding.embed import embed_problem
+from mosaic_q.problems import maxcut_ising, mis_ising
 from experiments.image_seg.generator import image_seg_qubo
 from experiments.image_seg.grid_model import grid_seg_qubo
 from experiments.inversion1_defense.harness import baseline_channels, defended_ei, featurize

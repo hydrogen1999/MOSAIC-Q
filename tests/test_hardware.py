@@ -1,7 +1,7 @@
 import pytest
 
-from chisel.embedding.embed import EmbeddedIsing
-from chisel.hardware import (
+from mosaic_q.embedding.embed import EmbeddedIsing
+from mosaic_q.hardware import (
     EXTENDED_J_RANGE,
     H_RANGE,
     PER_QUBIT_COUPLING_RANGE,
@@ -77,7 +77,7 @@ def test_value_guard_tau_is_exactly_neutral_after_auto_scale() -> None:
 
 def test_zephyr_h_range_differs_from_pegasus() -> None:
 
-    from chisel.hardware import ranges_for
+    from mosaic_q.hardware import ranges_for
 
     assert ranges_for("pegasus")["h_range"] == (-4.0, 4.0)
     assert ranges_for("advantage_system4")["h_range"] == (-4.0, 4.0)

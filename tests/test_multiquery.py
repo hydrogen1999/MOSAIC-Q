@@ -1,7 +1,7 @@
 import numpy as np
 
-from chisel.eval.decoy_id import FEATURES, batch_features
-from chisel.eval.multiquery import multiquery_attack
+from mosaic_q.eval.decoy_id import FEATURES, batch_features
+from mosaic_q.eval.multiquery import multiquery_attack
 
 def test_batch_mean_recovers_biases_exactly() -> None:
     r = multiquery_attack(problem="mis", family="er", n=10, o=2, use_value_guard=False, seed=0)

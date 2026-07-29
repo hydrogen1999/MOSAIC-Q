@@ -1,8 +1,8 @@
 import dwave_networkx as dnx
 import networkx as nx
 
-from chisel.embedding import contract_with_key, embed_problem
-from chisel.problems import maxcut_ising
+from mosaic_q.embedding import contract_with_key, embed_problem
+from mosaic_q.problems import maxcut_ising
 
 CHAIN_STRENGTH = 2.0
 

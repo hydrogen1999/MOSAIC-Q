@@ -1,6 +1,6 @@
 import numpy as np
 from collections import defaultdict
-from chisel.embedding.embed import embed_problem
+from mosaic_q.embedding.embed import embed_problem
 from experiments.inversion1_defense.datagen_v2 import embedding_tasks
 
 tasks = embedding_tasks()[::8]

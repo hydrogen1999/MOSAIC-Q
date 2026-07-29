@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "chisel"
+name = "mosaic-q"
 version = "0.1.0"
 description = "Hardware-aware inference attack on the minor-embedding compilation layer of quantum annealers"
 requires-python = ">=3.12"
@@ -27,4 +27,4 @@ dependencies = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-"chisel.data" = ["*.json"]
+"mosaic_q.data" = ["*.json"]

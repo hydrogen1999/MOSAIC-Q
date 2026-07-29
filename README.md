@@ -14,7 +14,7 @@ is required.
 ## Repository layout
 
 ```
-src/chisel/            core library
+src/mosaic_q/            core library
   embedding/           minor-embedding onto public hardware topologies
   attack/              chain recovery + coefficient de-aggregation
   metrics/             recovery metrics (adjusted mutual information, partition scores)
@@ -36,7 +36,7 @@ Requires Python >= 3.12.
 
 ```
 python -m venv .venv && source .venv/bin/activate
-pip install -e .            # installs the `chisel` package and dependencies
+pip install -e .            # installs the `mosaic_q` package and dependencies
 ```
 
 ## Reproducing

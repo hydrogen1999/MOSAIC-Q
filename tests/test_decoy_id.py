@@ -1,6 +1,6 @@
 import pytest
 
-from chisel.eval.decoy_id import decoy_id
+from mosaic_q.eval.decoy_id import decoy_id
 
 pytestmark = pytest.mark.filterwarnings("ignore::DeprecationWarning")
 
@@ -26,7 +26,7 @@ def test_density_mismatch_in_either_direction_exposes_decoys() -> None:
 
 def test_the_auc_chance_floor_is_reported_and_is_not_half() -> None:
 
-    from chisel.eval.decoy_id import chance_floor
+    from mosaic_q.eval.decoy_id import chance_floor
 
     # one small instance: the floor is high
     assert chance_floor(10, 10) > 0.58
