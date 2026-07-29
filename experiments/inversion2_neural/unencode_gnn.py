@@ -16,9 +16,11 @@ from experiments.inversion2_neural.model import NodeGroupGNN, _mlp, group_from_e
 from experiments.inversion2_neural.pipeline import CHIP, HERE, M, inv1_chains, load_v3, recovered_bqm
 from experiments.portfolio.generator import dwave_portfolio
 
-N_PV = 8
+N_PV = 8  # place-value exponent classes b = 0..7 (share/slack place-value = 2**b)
 DEFENSES = ("none", "D1_noise", "D2_intrachain_asym", "D3_varied_strength",
             "D4_weightpreserving", "D5_h_redistribute", "Dtopo_decoy_phys")
+
+# ------------------------------------------------------------------ features + labels
 
 def _pow2(x: float, y: float) -> float:
 
@@ -30,7 +32,7 @@ def _pow2(x: float, y: float) -> float:
 def unencode_labels(bqm, dm):
 
     qs = sorted(bqm.variables)
-    ent, slack = labels_from("portfolio", bqm, dm)
+    ent, slack = labels_from("portfolio", bqm, dm)          # entity (remapped stock/slack), slack flag
     g = dm.slack_granularity
     pv = np.zeros(len(qs), dtype=np.int64)
     for i, v in enumerate(qs):
@@ -76,12 +78,14 @@ def collate_un(insts: list[dict]) -> dict:
             "edge_index": torch.cat(ei) if ei else torch.zeros(0, 2, dtype=torch.long),
             "edge_feat": torch.cat(ef) if ef else torch.zeros(0, 4)}
 
+# ------------------------------------------------------------------ model
+
 class PortfolioUnencodeGNN(NodeGroupGNN):
 
     def __init__(self, d: int = 64, n_blocks: int = 3, n_node_feat: int = 2, n_edge_feat: int = 4,
                  n_pv: int = N_PV):
         super().__init__(n_node_feat=n_node_feat, n_edge_feat=n_edge_feat, d=d, n_blocks=n_blocks)
-        self.pv = _mlp(d + n_node_feat, d, n_pv)
+        self.pv = _mlp(d + n_node_feat, d, n_pv)                 # place-value head sees |h| directly
 
     def forward_all(self, batch):
         z = self.node_enc(batch["node_feat"])
@@ -90,6 +94,8 @@ class PortfolioUnencodeGNN(NodeGroupGNN):
             z = blk(z, batch["edge_index"], e)
         emb = F.normalize(self.proj(z), dim=-1)
         return emb, self.anc(z).squeeze(-1), self.pv(torch.cat([z, batch["node_feat"]], dim=-1))
+
+# ------------------------------------------------------------------ data / train / score
 
 def gen_instances(v3, thr, sizes, seeds, defenses, strength):
 
@@ -121,7 +127,7 @@ def train_unencode(insts, *, epochs=300, lr=2e-3, batch_size=8, seed=0, device="
             opt.zero_grad()
             emb, slack_logit, pv_logits = model.forward_all(b)
             l_grp = pair_loss(emb, b["entity"], b["batch"])
-            sw = ((1 - b["slack"]).sum() / b["slack"].sum().clamp(min=1)).detach()
+            sw = ((1 - b["slack"]).sum() / b["slack"].sum().clamp(min=1)).detach()   # slack is a minority
             l_slk = F.binary_cross_entropy_with_logits(slack_logit, b["slack"], pos_weight=sw)
             l_pv = F.cross_entropy(pv_logits, b["pv"])
             (l_grp + l_slk + l_pv).backward()

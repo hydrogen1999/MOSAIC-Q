@@ -8,7 +8,7 @@ import matplotlib
 matplotlib.use("Agg")
 matplotlib.rcParams["pdf.fonttype"] = 42
 matplotlib.rcParams["ps.fonttype"] = 42
-import matplotlib.pyplot as plt
+import matplotlib.pyplot as plt                    # noqa: E402
 
 DEF_ORDER = ["D1_noise", "D2_intrachain_asym", "D3_varied_strength", "D4_weightpreserving",
              "D5_h_redistribute"]
@@ -45,7 +45,7 @@ def main() -> None:
     fig, ax = plt.subplots(figsize=(7, 4.6), constrained_layout=True)
     for d, s in summaries.items():
         bs = s["by_strength"]
-        ks = sorted(bs, key=float)
+        ks = sorted(bs, key=float)                    # keys are str(float): "0.0","0.2",...
         xs = [float(k) for k in ks]
         ax.plot(xs, [bs[k]["ari"] for k in ks], "-o", color=COLORS[d], ms=5, lw=1.6, label=LABEL[d])
         ax.plot(xs, [bs[k]["baseline"] for k in ks], "--", color=COLORS[d], lw=1.2, alpha=0.7)

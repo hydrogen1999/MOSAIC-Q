@@ -11,7 +11,7 @@ def _true_weights(dm, gt):
 
 def test_gamma_recovered_from_slack():
     bqm, dm, gt = dwave_portfolio(6, seed=0)
-    if len(dm.slack_bits) < 2:
+    if len(dm.slack_bits) < 2:  # need >=2 slack bits for a slack-slack coupling
         return
     assert abs(recover_gamma(bqm, dm) - gt.gamma) <= 1e-6 * (1 + gt.gamma)
 
@@ -27,7 +27,7 @@ def test_sigma_exact_with_map_and_alpha():
 def test_sigma_upto_scale_without_alpha():
 
     bqm, dm, gt = dwave_portfolio(6, seed=1)
-    sigma_hat, _ = recover_sigma(bqm, dm, gt.price, alpha=1.0)
+    sigma_hat, _ = recover_sigma(bqm, dm, gt.price, alpha=1.0)  # alpha unknown -> up to scale
     assert rel_err_upto_scale(sigma_hat, gt.sigma) < 1e-6
 
 def test_penalty_burial_amplifies_weight_error():
@@ -38,9 +38,9 @@ def test_penalty_burial_amplifies_weight_error():
 
     w_true = _true_weights(dm, gt)
     sig_true, _ = sigma_from_weights(bqm, dm, gt.alpha, w_true)
-    assert rel_err_upto_scale(sig_true, gt.sigma) < 1e-6
+    assert rel_err_upto_scale(sig_true, gt.sigma) < 1e-6  # exact with the true weights
 
     rng = np.random.default_rng(0)
     w_pert = {k: v * (1.0 + 0.02 * float(rng.standard_normal())) for k, v in w_true.items()}
     sig_pert, _ = sigma_from_weights(bqm, dm, gt.alpha, w_pert)
-    assert rel_err_upto_scale(sig_pert, gt.sigma) > 0.3
+    assert rel_err_upto_scale(sig_pert, gt.sigma) > 0.3  # 2% weight error -> catastrophic

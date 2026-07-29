@@ -18,15 +18,15 @@ from experiments.inversion2_neural.pipeline import CHIP, HERE, M, inv1_chains, l
 from experiments.inversion2_neural.unencode_gnn import _pow2
 from experiments.portfolio.generator import dwave_portfolio
 
-N_COEF = 24
+N_COEF = 24  # coefficient classes 0..23 (share coeffs are small ints; class index = coefficient value)
 TRAIN_DEFENSES = ("none", "D1_noise", "D2_intrachain_asym", "D3_varied_strength",
                   "D4_weightpreserving", "D5_h_redistribute", "Dtopo_decoy_phys")
-REPORT_DEFENSES = ("none", "D1_noise")
+REPORT_DEFENSES = ("none", "D1_noise")            # the informative cells for the stratified table
 
 def sample_encoding(rng) -> dict:
 
     return {"encoding": str(rng.choice(["binary", "bounded", "arithmetic", "random"])),
-            "gamma_factor": float(10.0 ** rng.uniform(-1.5, 1.0)),
+            "gamma_factor": float(10.0 ** rng.uniform(-1.5, 1.0)),   # returns- to penalty-dominant
             "alpha": float(rng.uniform(0.3, 0.8)),
             "max_bits": int(rng.integers(2, 5))}
 
@@ -90,6 +90,11 @@ class CoeffUnencodeGNN(NodeGroupGNN):
         emb = F.normalize(self.proj(z), dim=-1)
         return emb, self.anc(z).squeeze(-1), self.coef(torch.cat([z, batch["node_feat"]], dim=-1))
 
+# ------------------------------------------------------------------ deterministic baselines
+# Both are given the TRUE grouping (isolate coefficient recovery), computed from the instance's node bias
+# feature node_feat[:,0] = |h|/maxh -- the global scale cancels in both the rank and the ratio, so it is
+# sufficient for rank2k (ordering) and sqrt (|h_i|/|h_min|).
+
 def _habs_from_instance(it) -> np.ndarray:
     return np.asarray(it["node_feat"], dtype=np.float64)[:, 0]
 
@@ -114,6 +119,8 @@ def det_sqrt_true(it) -> np.ndarray:
             pred[i] = int(np.clip(round(np.sqrt(habs[i] / hmin)) if hmin > 1e-12 else 1, 1, N_COEF - 1))
     return pred
 
+# ------------------------------------------------------------------ data / train / eval
+
 def gen_pool(v3, thr, sizes, seeds, defenses, strength, rng):
 
     pool = []
@@ -125,7 +132,7 @@ def gen_pool(v3, thr, sizes, seeds, defenses, strength, rng):
                                                encoding=enc["encoding"], gamma_factor=enc["gamma_factor"])
                 ei, g = embed_problem(bqm, CHIP, M, None, seed)
             except Exception:
-                continue
+                continue                                   # skip instances that fail to embed
             for defense in defenses:
                 s = 0.0 if defense == "none" else strength
                 ei_d, _ = defended_ei(ei, g, defense, s, seed)
@@ -176,7 +183,7 @@ def main() -> None:
 
     v3, thr = load_v3()
     tr_rng = np.random.default_rng(0)
-    ev_rng = np.random.default_rng(1000)
+    ev_rng = np.random.default_rng(1000)                       # disjoint encodings from training
     tr_sizes = [int(x) for x in args.train_sizes.split(",")]
 
     print("generating training pool (defense-aware, mixed encodings)...", flush=True)
@@ -196,7 +203,7 @@ def main() -> None:
         with torch.no_grad():
             emb, _slk, coef_logits = model.forward_all(b)
         true, slack = it["coeff"], it["slack"]
-
+        # deterministic baselines are given the TRUE grouping (isolate coefficient recovery)
         key = (meta["encoding"], meta["defense"])
         agg[key]["gnn"].append(coeff_acc(coef_logits.argmax(-1).cpu().numpy(), true, slack))
         agg[key]["rank2k"].append(coeff_acc(det_rank2k_true(it), true, slack))

@@ -47,6 +47,7 @@ def degree_leak(
     )
     ei, gt = embed_problem(logical, "pegasus", m, None, seed)
 
+    # (a) mechanism, with the key
     variables = sorted(gt.embedding)
     true_len = [float(len(gt.embedding[v])) for v in variables]
     degrees = [float(full.degree(v)) for v in variables]
@@ -56,8 +57,9 @@ def degree_leak(
         else float("nan")
     )
 
+    # (b) what a keyless adversary actually recovers
     chains = infer_chains(ei, ChainInferConfig(method=method))
-    matched = match_chains(chains, gt)
+    matched = match_chains(chains, gt)  # scoring only — the attack never sees this
     recovered_degree: dict[int, int] = dict.fromkeys(range(len(chains)), 0)
     for a, b in contract(ei, chains):
         recovered_degree[a] += 1
@@ -69,7 +71,7 @@ def degree_leak(
     for i, chain in enumerate(chains):
         variable = matched[i]
         if variable < 0:
-            continue
+            continue  # unmatched/synthetic chain
         lens.append(float(len(chain)))
         degs.append(float(recovered_degree[i]))
         flags.append(variable in decoys)

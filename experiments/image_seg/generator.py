@@ -14,10 +14,10 @@ class DecodeMap:
 
 @dataclass(frozen=True)
 class GroundTruth:
-    image: np.ndarray
-    weight: np.ndarray
+    image: np.ndarray        # (dims, dims, 3)
+    weight: np.ndarray       # (N, N) pairwise squared colour distance
     gamma: float
-    labels: np.ndarray
+    labels: np.ndarray       # (N,) true segment of each pixel
     dims: int
     n_cases: int
 
@@ -45,7 +45,7 @@ def random_image(dims: int, num_segments: int, rng: np.random.Generator,
         labels[rows, :] = s
         img[rows, :, :] = colors[s]
     img = img + noise * rng.standard_normal(img.shape)
-    return img, labels.reshape(-1)
+    return img, labels.reshape(-1)  # row-major: pixel i = x*cols + y
 
 def qubo_from_image(img: np.ndarray, num_segments: int, gamma: float | None = None
                     ) -> tuple[dimod.BinaryQuadraticModel, DecodeMap, np.ndarray, float]:
@@ -55,9 +55,9 @@ def qubo_from_image(img: np.ndarray, num_segments: int, gamma: float | None = No
     k = num_segments
     colors = img.reshape(n, 3)
     diff = colors[:, None, :] - colors[None, :, :]
-    weight = np.sum(diff * diff, axis=2)
+    weight = np.sum(diff * diff, axis=2)  # (N, N) squared colour distance
     if gamma is None:
-        gamma = float(weight.max()) * n + 1.0
+        gamma = float(weight.max()) * n + 1.0  # dominate the objective -> one-hot enforced
 
     bqm = dimod.BinaryQuadraticModel(dimod.BINARY)
     bit_to_px_case = {i * k + c: (i, c) for i in range(n) for c in range(k)}

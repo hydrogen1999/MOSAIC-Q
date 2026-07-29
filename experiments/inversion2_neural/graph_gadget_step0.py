@@ -21,7 +21,7 @@ def make_qubo(n, seed, lam, n_terms, order=3):
 
     poly = random_hubo(n=n, n_terms=n_terms, order=order, seed=seed)
     bqm, key = quadratize(poly, strength=lam)
-    relabel = {v: i for i, v in enumerate(sorted(bqm.variables, key=str))}
+    relabel = {v: i for i, v in enumerate(sorted(bqm.variables, key=str))}   # string ancilla names -> int
     bqm_int = bqm.relabel_variables(relabel, inplace=False)
     ancilla_ids = {relabel[v] for v in key.ancillas}
     return bqm_int.change_vartype(dimod.SPIN, inplace=False), ancilla_ids

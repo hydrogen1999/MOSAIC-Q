@@ -44,9 +44,11 @@ def run_one(n: int, seed: int) -> dict:
     ps = partition_scores(chains, truth, qubits)
     ce = coefficient_error(ei, chains, gt)
 
+    # inversion-2 sanity on the CLEAN (un-attacked) QUBO: signed, should be ~0
     sig_clean, _ = recover_sigma(bqm, dm, gt_sem.price, alpha=gt_sem.alpha)
     clean = float(np.linalg.norm(np.nan_to_num(sig_clean - gt_sem.sigma)) / np.linalg.norm(gt_sem.sigma))
 
+    # inversion-2 on the RECOVERED QUBO: magnitudes up to scale (gauge), + signed for reference
     brec = _recovered_bqm(ei, chains, gt)
     sig_rec, gam_rec = recover_sigma(brec, dm, gt_sem.price, alpha=gt_sem.alpha)
     inv2_mag = rel_err_upto_scale(np.abs(sig_rec), np.abs(gt_sem.sigma))
@@ -80,7 +82,7 @@ def main() -> None:
         for seed in range(args.seeds):
             try:
                 r = run_one(n, seed)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 print(f"  n={n} seed={seed} FAIL: {type(e).__name__}: {e}", file=sys.stderr)
                 continue
             rows.append(r)

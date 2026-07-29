@@ -9,12 +9,12 @@ def _mlp(i: int, h: int, o: int) -> nn.Sequential:
     return nn.Sequential(nn.Linear(i, h), nn.ReLU(), nn.Linear(h, o))
 
 def _scatter_mean(src: torch.Tensor, index: torch.Tensor, n: int) -> torch.Tensor:
-    out = src.new_zeros(n, src.size(-1)).index_add(0, index, src)
+    out = src.new_zeros(n, src.size(-1)).index_add(0, index, src)              # non-inplace (autograd-safe)
     cnt = src.new_zeros(n).index_add(0, index, src.new_ones(src.size(0)))
     return out / cnt.clamp(min=1).unsqueeze(-1)
 
 def _scatter_max(src: torch.Tensor, index: torch.Tensor, n: int) -> torch.Tensor:
-
+    # include_self=False -> nodes with no incoming edge keep the 0 init; others get the true max. Non-inplace.
     out = src.new_zeros(n, src.size(-1))
     return out.scatter_reduce(0, index.unsqueeze(-1).expand(-1, src.size(-1)), src,
                               reduce="amax", include_self=False)
@@ -24,7 +24,7 @@ class _MPBlock(nn.Module):
     def __init__(self, d: int):
         super().__init__()
         self.msg = _mlp(3 * d, d, d)
-        self.upd = _mlp(3 * d, d, d)
+        self.upd = _mlp(3 * d, d, d)                                    # [z, mean, max]
 
     def forward(self, z, edge_index, e):
         if edge_index.numel() == 0:
@@ -41,14 +41,14 @@ class NodeGroupGNN(nn.Module):
         self.edge_enc = _mlp(n_edge_feat, d, d)
         self.blocks = nn.ModuleList([_MPBlock(d) for _ in range(n_blocks)])
         self.proj = nn.Linear(d, d)
-        self.anc = _mlp(d, d, 1)
+        self.anc = _mlp(d, d, 1)                                        # per-node ancilla logit
 
     def forward(self, batch):
         z = self.node_enc(batch["node_feat"])
         e = self.edge_enc(batch["edge_feat"]) if batch["edge_feat"].numel() else batch["edge_feat"]
         for blk in self.blocks:
             z = blk(z, batch["edge_index"], e)
-        emb = F.normalize(self.proj(z), dim=-1)
+        emb = F.normalize(self.proj(z), dim=-1)                         # unit vectors -> cosine = dot
         return emb, self.anc(z).squeeze(-1)
 
 def collate(insts: list[dict]) -> dict:
@@ -60,7 +60,7 @@ def collate(insts: list[dict]) -> dict:
         nf.append(torch.as_tensor(it["node_feat"], dtype=torch.float32))
         e = torch.as_tensor(it["edges"], dtype=torch.long).reshape(-1, 2)
         if e.numel():
-            ei.append(torch.cat([e, e.flip(1)], 0) + offset)
+            ei.append(torch.cat([e, e.flip(1)], 0) + offset)           # both directions
             fe = torch.as_tensor(it["edge_feat"], dtype=torch.float32).reshape(-1, 3)
             ef.append(torch.cat([fe, fe], 0))
         ent.append(torch.as_tensor(it["entity"], dtype=torch.long))

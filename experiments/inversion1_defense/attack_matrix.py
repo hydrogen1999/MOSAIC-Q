@@ -50,7 +50,7 @@ def main() -> None:
     tasks = embedding_tasks()[:: args.stride]
     emb = [(t["app"], embed_problem(t["mk"](), "advantage_system4", 16, None, t["seed"]), t["seed"])
            for t in tasks]
-
+    # cell[(app, defense)] -> {"ari": [...], "base": [...]}
     cell = defaultdict(lambda: {"ari": [], "base": []})
     for defense, strengths in DEFENSES.items():
         for s in strengths:

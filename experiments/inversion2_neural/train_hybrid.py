@@ -64,6 +64,7 @@ def main() -> None:
         torch.save({"state_dict": model.state_dict()}, CKPT)
         print(f"SAVED {CKPT} (loss {loss:.4f})", flush=True)
 
+    # HELD-OUT sizes (n=12, d5): NOT in the hybrid's training set -> leak-free. 3-way: hybrid vs pure-v2b vs v1.
     from experiments.inversion2_neural.baselines import structural_grouping
     from experiments.inversion2_neural.pair_model import group_via_pairs
     from experiments.inversion2_neural.pipeline import load_v2b

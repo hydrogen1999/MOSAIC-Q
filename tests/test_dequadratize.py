@@ -18,7 +18,7 @@ def test_cubic_hubo_is_recovered_exactly_and_keylessly(seed: int) -> None:
     bqm, key = quadratize(poly, strength=5.0)
 
     lam = infer_penalty(bqm)
-    ancillas = infer_ancillas(bqm)
+    ancillas = infer_ancillas(bqm)  # no key
     recovered = dequadratize(bqm, ancillas, lam)
 
     assert set(ancillas) == set(key.ancillas)

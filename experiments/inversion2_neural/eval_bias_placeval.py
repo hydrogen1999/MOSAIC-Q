@@ -21,7 +21,7 @@ def bias_rank_placeval(bqm, grouping) -> np.ndarray:
     pv = np.zeros(len(qs), dtype=np.int64)
     for gid in np.unique(grouping):
         idx = np.where(grouping == gid)[0]
-        order = idx[np.argsort(habs[idx], kind="stable")]
+        order = idx[np.argsort(habs[idx], kind="stable")]      # ascending |h| -> exponent 0,1,2,...
         for rank, i in enumerate(order):
             pv[i] = rank
     return pv
@@ -35,7 +35,7 @@ def main() -> None:
     args = ap.parse_args()
 
     v3, thr = load_v3()
-    decode_fn, _ = load_decoder("v2c")
+    decode_fn, _ = load_decoder("v2c")                          # deployed tree grouping (2a)
     sizes = [int(x) for x in args.sizes.split(",")]
     rows = []
     for defense in DEFENSES:

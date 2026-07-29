@@ -44,9 +44,9 @@ def infer_weight_nomap(bqm, *, strong_frac: float = 0.5) -> tuple[np.ndarray, di
     pix, cas = _UF(m), _UF(m)
     for (a, b), w in absj.items():
         if w > thr:
-            pix.union(idx[a], idx[b])
+            pix.union(idx[a], idx[b])           # one-hot -> same pixel
         elif w > 1e-12:
-            cas.union(idx[a], idx[b])
+            cas.union(idx[a], idx[b])           # objective same-case -> same case
 
     px_root = sorted({pix.find(i) for i in range(m)})
     cs_root = sorted({cas.find(i) for i in range(m)})

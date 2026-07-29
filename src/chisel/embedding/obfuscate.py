@@ -71,7 +71,7 @@ def add_decoys(
         list(decoy_bqm.quadratic), list(free_sub.edges()), random_seed=seed
     )
     if not emb:
-        return ei
+        return ei  # no room for a decoy on the free qubits
     adj = {n: set(free_sub.neighbors(n)) for n in free_sub.nodes()}
     decoy_phys = dwave_embedding.embed_bqm(decoy_bqm, emb, adj, chain_strength=chain_strength)
     new_h = dict(ei.h)

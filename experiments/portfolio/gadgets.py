@@ -10,8 +10,8 @@ from experiments.portfolio.randomized_encoding import MultiGroundTruth, portfoli
 @dataclass(frozen=True)
 class GadgetTruth:
     base: MultiGroundTruth
-    aux_vars: list
-    aux_pairs: list
+    aux_vars: list           # auxiliary (z) variable ids
+    aux_pairs: list          # (var_i, var_j) each z reifies as x_i AND x_j
     n_aux: int
 
 def _add_and_gadget(bqm: dimod.BinaryQuadraticModel, xi: int, xj: int, z: int, p: float) -> None:
@@ -27,7 +27,7 @@ def portfolio_gadget(n: int, seed: int = 0, *, n_aux: int = 3, n_constraints: in
 
     bqm_bin, dm, gt = portfolio_multi(n, seed=seed, n_constraints=n_constraints, alpha=alpha,
                                       max_bits=max_bits)
-
+    # portfolio_multi returns SPIN; rebuild in BINARY to append gadgets cleanly
     bqm = bqm_bin.change_vartype(dimod.BINARY, inplace=False)
     rng = np.random.default_rng(seed + 7919)
     share = list(dm.share_bits)
@@ -39,8 +39,8 @@ def portfolio_gadget(n: int, seed: int = 0, *, n_aux: int = 3, n_constraints: in
         xi, xj = (int(x) for x in rng.choice(share, size=2, replace=False))
         z = vid
         vid += 1
-        _add_and_gadget(bqm, xi, xj, z, p=5.0 * scale)
-        bqm.add_linear(z, -float(rng.uniform(0.5, 1.5)) * scale)
+        _add_and_gadget(bqm, xi, xj, z, p=5.0 * scale)       # strong reification penalty
+        bqm.add_linear(z, -float(rng.uniform(0.5, 1.5)) * scale)  # load-bearing reward on z
         aux_vars.append(z)
         aux_pairs.append((xi, xj))
 

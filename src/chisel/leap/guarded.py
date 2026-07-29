@@ -29,7 +29,8 @@ class GuardedSampler:
             self.dry_run_estimate_s += estimate_s
             return None
         sampleset = self.sampler.sample(bqm, **kwargs)
-
+        # Force the response to resolve before recording: a lazily-fetched sampleset has no
+        # timing yet, and recording a missing field would charge the estimate needlessly.
         if hasattr(sampleset, "resolve"):
             sampleset.resolve()
         self.budget.record(sampleset, fallback_reads=num_reads, note=note)

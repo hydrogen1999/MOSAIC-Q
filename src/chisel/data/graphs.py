@@ -21,7 +21,7 @@ def _sbm(
 ) -> nx.Graph:
 
     sizes = [n // blocks] * blocks
-    sizes[0] += n - sum(sizes)
+    sizes[0] += n - sum(sizes)  # absorb the remainder into the first block
     probs = [[p_in if i == j else p_out for j in range(blocks)] for i in range(blocks)]
     return nx.stochastic_block_model(sizes, probs, seed=seed)
 
@@ -41,7 +41,7 @@ def _real_subgraph(seed: int, n: int = 20, source: str = "lesmis") -> nx.Graph:
             continue
         chosen.add(node)
         frontier.extend(u for u in base.neighbors(node) if u not in chosen)
-    if len(chosen) < n:
+    if len(chosen) < n:  # snowball stalled inside a small component; top up at random
         rest = [v for v in base.nodes() if v not in chosen]
         chosen.update(rng.sample(rest, min(n - len(chosen), len(rest))))
     sub = base.subgraph(chosen).copy()

@@ -60,10 +60,10 @@ def dequadratize(
     for (u, v), w in bqm.quadratic.items():
         u_anc, v_anc = u in ancillas, v in ancillas
         if u_anc and abs(float(w) + 2.0 * penalty) <= 1e-6 * penalty and v in ancillas[u]:
-            continue
+            continue  # motif edge, not objective
         if v_anc and abs(float(w) + 2.0 * penalty) <= 1e-6 * penalty and u in ancillas[v]:
             continue
-
+        # a +lambda edge between an ancilla's two partners belongs to its motif, not the objective
         if not u_anc and not v_anc and any({u, v} == set(pair) for pair in ancillas.values()):
             continue
         term = expand(ancillas, u) | expand(ancillas, v)

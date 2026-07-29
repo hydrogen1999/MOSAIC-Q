@@ -24,7 +24,7 @@ for t in tasks:
     heads = []
     for c, es in by.items():
         qs = set([e[0] for e in es] + [e[1] for e in es])
-        cmin = max((ext[q] / cdeg[q] for q in qs if cdeg[q] > 0), default=0.0)
+        cmin = max((ext[q] / cdeg[q] for q in qs if cdeg[q] > 0), default=0.0)   # break threshold
         if cmin > 0:
             heads.append(cstar / cmin)
     if heads:

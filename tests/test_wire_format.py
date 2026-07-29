@@ -40,25 +40,25 @@ for label, mode in (
         )
         target = target_graph("pegasus", 6)
         used = ei.qubits()
-
+        # the wire vector: EVERY active-active hardware coupler, zeros filled where no edge
         active_couplers = {
             canonical_edge((a, b)) for a in used for b in target.neighbors(a) if b in used
         }
         if mode == "dict":
             present = set(ei.J)
         elif mode == "nonzero":
-
+            # densify to the wire vector, then take nonzero support
             wire = dict.fromkeys(active_couplers, 0.0)
             wire.update(ei.J)
             present = {e for e, w in wire.items() if abs(w) > 0}
         elif mode == "padded":
-            wire = {e: 1e-3 for e in active_couplers}
-            wire.update(ei.J)
-            present = {e for e, w in wire.items() if abs(w) > 0}
+            wire = {e: 1e-3 for e in active_couplers}  # client pads everything
+            wire.update(ei.J)  # real couplers overwrite the pad
+            present = {e for e, w in wire.items() if abs(w) > 0}  # now EVERYTHING is nonzero
         elif mode == "threshold":
             wire = {e: 1e-3 for e in active_couplers}
             wire.update(ei.J)
-            present = {e for e, w in wire.items() if abs(w) > 1e-2}
+            present = {e for e, w in wire.items() if abs(w) > 1e-2}  # adversary thresholds
         fa, rf = score(present, ei, gt, target)
         facc.append(fa)
         ref.append(rf)

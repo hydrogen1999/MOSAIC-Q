@@ -18,12 +18,12 @@ def test_sweep_records_chain_structure() -> None:
     assert rows
     for row in rows:
         assert row["max_chain_len"] >= 1
-        assert row["chain_strength"] > 0
+        assert row["chain_strength"] > 0  # Ocean's uniform_torque_compensation
 
 def test_chisel_survives_gauge_at_sweep_scale() -> None:
     rows, _ = sweep(**TINY)
     gauge = {r["method"]: r["edge_f1"] for r in rows if r["regime"] == "gauge"}
-    assert gauge["adaptive"] >= 0.9
+    assert gauge["adaptive"] >= 0.9  # |J| is gauge-invariant
 
 def test_aggregate_shapes() -> None:
     rows, _ = sweep(**TINY)
@@ -31,5 +31,5 @@ def test_aggregate_shapes() -> None:
     assert summary
     for entry in summary:
         assert entry["n_seeds"] == 1
-        assert entry["ci95"] == 0.0
+        assert entry["ci95"] == 0.0  # single seed -> no spread
         assert 0.0 <= entry["mean_f1"] <= 1.0

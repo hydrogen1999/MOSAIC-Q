@@ -46,7 +46,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="runs/def_D1_noise/model.pt")
     ap.add_argument("--out", default="runs/defense1_sweep")
-    ap.add_argument("--stride", type=int, default=8)
+    ap.add_argument("--stride", type=int, default=8)         # subsample embeddings for speed
     ap.add_argument("--defense", default="D1_noise")
     ap.add_argument("--strengths", default=None, help="comma-list; default = module STRENGTHS")
     args = ap.parse_args()

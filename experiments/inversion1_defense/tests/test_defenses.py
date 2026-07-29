@@ -31,14 +31,14 @@ def test_D2_D3_D4_preserve_the_logical_problem_exactly():
         Jd = apply_defense(ei, q2c, kind, 0.6, np.random.default_rng(1))
         sig = _logical_coupls(Jd, q2c)
         assert set(sig) == set(base)
-        assert all(abs(sig[k] - base[k]) < 1e-9 for k in base), kind
+        assert all(abs(sig[k] - base[k]) < 1e-9 for k in base), kind    # zero utility cost
 
 def test_D1_changes_the_logical_problem():
     ei, _, q2c = _setup()
     base = _logical_coupls(ei.J, q2c)
     Jd = apply_defense(ei, q2c, "D1_noise", 0.6, np.random.default_rng(1))
     sig = _logical_coupls(Jd, q2c)
-    assert any(abs(sig[k] - base[k]) > 1e-6 for k in base)
+    assert any(abs(sig[k] - base[k]) > 1e-6 for k in base)              # D1 has a utility cost
 
 def test_zero_cost_defenses_keep_chains_ferromagnetic():
     ei, _, q2c = _setup()
@@ -46,7 +46,7 @@ def test_zero_cost_defenses_keep_chains_ferromagnetic():
     sign0 = {e: np.sign(ei.J[e]) for e in ce}
     for kind in ("D2_intrachain_asym", "D3_varied_strength", "D4_weightpreserving"):
         Jd = apply_defense(ei, q2c, kind, 0.8, np.random.default_rng(2))
-        assert all(Jd[e] != 0 and np.sign(Jd[e]) == sign0[e] for e in ce), kind
+        assert all(Jd[e] != 0 and np.sign(Jd[e]) == sign0[e] for e in ce), kind   # no chain-break
 
 def test_D4_preserves_per_chain_total_coupling():
     ei, _, q2c = _setup()
@@ -66,17 +66,17 @@ def test_D3_constrained_only_reduces_uniform_within_no_flip():
     q2c = {q: ci for ci, qs in enumerate(g.embedding.values()) for q in qs}
     ei_d, _ = defended_ei(ei, g, "D3_constrained", 1.0, 0)
     ce = _chain_edges(ei, q2c)
-    assert all(abs(ei_d.J[e]) <= abs(ei.J[e]) + 1e-6 for e in ce)
-    assert all(np.sign(ei_d.J[e]) == np.sign(ei.J[e]) for e in ce)
+    assert all(abs(ei_d.J[e]) <= abs(ei.J[e]) + 1e-6 for e in ce)          # only lowers chain strength
+    assert all(np.sign(ei_d.J[e]) == np.sign(ei.J[e]) for e in ce)         # never flips sign
     by = dd(list)
     for e in ce:
         by[q2c[e[0]]].append(e)
-    for es in by.values():
+    for es in by.values():                                                 # uniform within a chain
         if len(es) > 1:
             v = [abs(float(ei_d.J[e])) for e in es]
             assert max(v) - min(v) < 1e-3 * max(v)
     prob = [e for e in ei.J if q2c.get(e[0]) != q2c.get(e[1])]
-    assert all(ei_d.J[e] == ei.J[e] for e in prob)
+    assert all(ei_d.J[e] == ei.J[e] for e in prob)                         # logical objective preserved
 
 def test_D5_breaks_h_grouping_and_preserves_logical_bias():
     from collections import defaultdict as dd
@@ -85,33 +85,33 @@ def test_D5_breaks_h_grouping_and_preserves_logical_bias():
     from chisel.metrics.partition import partition_scores
     from experiments.inversion1_defense.harness import defended_ei
     from experiments.portfolio.generator import dwave_portfolio
-    bqm, _, _ = dwave_portfolio(8, seed=0)
+    bqm, _, _ = dwave_portfolio(8, seed=0)                  # informative h -> h-grouping is the channel
     ei, g = embed_problem(bqm, "advantage_system4", 16, None, 0)
     q2c = {q: ci for ci, qs in enumerate(g.embedding.values()) for q in qs}
     ei_d, _ = defended_ei(ei, g, "D5_h_redistribute", 0.6, 0)
-    assert dict(ei_d.J) == dict(ei.J)
+    assert dict(ei_d.J) == dict(ei.J)                       # couplings untouched
     by = dd(list)
     for q, c in q2c.items():
         by[c].append(q)
     import math
-    for qs in by.values():
+    for qs in by.values():                                 # per-chain h sum preserved (zero utility cost)
         assert math.isclose(sum(ei.h.get(q, 0.0) for q in qs), sum(ei_d.h.get(q, 0.0) for q in qs),
-                            rel_tol=1e-9, abs_tol=1e-6)
+                            rel_tol=1e-9, abs_tol=1e-6)      # portfolio biases are ~1e10; relative tol
     truth = [frozenset(c) for c in g.embedding.values()]
     qb = sorted(ei.qubits())
     a0 = partition_scores(refine_with_h(ei), truth, qb)["ari"]
     a1 = partition_scores(refine_with_h(ei_d), truth, qb)["ari"]
-    assert a1 < a0
+    assert a1 < a0                                          # h-grouping degraded
 
 def test_featurize_votes_and_motifs_present_and_informative():
-    ei, g, _ = _setup()
+    ei, g, _ = _setup()                                    # undefended -> chain-edge vote should be good
     feat = featurize(ei, g)
-    assert feat["edge_feat"].shape[1] == 12
+    assert feat["edge_feat"].shape[1] == 12                 # 6 base + 3 votes + 3 motif walk-counts
     votes = feat["edge_feat"][:, 6:9]
     assert set(np.unique(votes)).issubset({0.0, 1.0})
-    motifs = feat["edge_feat"][:, 9:12]
+    motifs = feat["edge_feat"][:, 9:12]                     # log1p walk counts: finite, non-negative
     assert np.all(np.isfinite(motifs)) and np.all(motifs >= 0.0)
-
+    # on an undefended instance the chain-edge-exact vote (col 8) agrees strongly with the true label
     label = feat["edge_label"]
     agree = float(np.mean((feat["edge_feat"][:, 8] > 0.5) == (label > 0.5)))
     assert agree > 0.9

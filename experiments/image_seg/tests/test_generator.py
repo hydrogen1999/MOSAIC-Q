@@ -22,7 +22,7 @@ def test_energy_roundtrip_exact():
 def test_penalty_enforces_onehot_ground_state():
 
     import itertools
-    bqm, dm, gt = image_seg_qubo(2, 2, seed=0)
+    bqm, dm, gt = image_seg_qubo(2, 2, seed=0)          # 4 pixels x 2 cases = 8 bits
     bin_bqm = bqm.change_vartype("BINARY", inplace=False)
     n, k = 4, 2
     best_e, best_valid = float("inf"), False

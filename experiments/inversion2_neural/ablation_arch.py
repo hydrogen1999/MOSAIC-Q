@@ -71,6 +71,7 @@ def main() -> None:
     tr, _ = size_split()
     tr = tr[::2]
 
+    # training pairs (once)
     feats_list, labs_list = [], []
     for app, params, seed in tr:
         for d, ss in STRENGTHS.items():
@@ -84,6 +85,7 @@ def main() -> None:
     Xs = scaler.transform(X)
     print(f"[abl2] {X.shape[0]} pairs x {X.shape[1]} feat; models={len(MODELS)} x seeds={len(SEEDS)}", flush=True)
 
+    # held-out test instances (once): (defense, app_name, brec, entity, cstar)
     test_insts = []
     for d in ("none", "D1_noise", "Dtopo_decoy_phys"):
         s = 0.0 if d == "none" else 0.6
@@ -95,7 +97,7 @@ def main() -> None:
 
     rows = []
     for name, (kind, factory) in MODELS.items():
-        per_seed = {c: [] for c in COLS}
+        per_seed = {c: [] for c in COLS}                          # (defense,app) -> [seed means]
         for seed in SEEDS:
             pf = (_sklearn(factory, Xs, y, scaler, seed) if kind == "sk"
                   else _torch(factory, Xs, y, scaler, seed, epochs=200))

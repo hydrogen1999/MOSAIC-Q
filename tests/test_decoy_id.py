@@ -28,8 +28,9 @@ def test_the_auc_chance_floor_is_reported_and_is_not_half() -> None:
 
     from chisel.eval.decoy_id import chance_floor
 
+    # one small instance: the floor is high
     assert chance_floor(10, 10) > 0.58
-
+    # decoy_id POOLS across instances, which shrinks it -- but not to 0.5
     pooled = chance_floor(100, 220)
     assert 0.50 < pooled < 0.56
     assert chance_floor(10, 10) > pooled, "pooling must shrink the floor"

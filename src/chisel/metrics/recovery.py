@@ -18,7 +18,7 @@ def match_chains(chains: list[frozenset[int]], gt: GroundTruthEmbedding) -> dict
     for i, chain in enumerate(chains):
         votes = Counter(phys_to_logical[q] for q in chain if q in phys_to_logical)
         candidates.extend((overlap, i, variable) for variable, overlap in votes.items())
-    candidates.sort(reverse=True)
+    candidates.sort(reverse=True)  # largest overlap wins the claim; deterministic ties
 
     matched: dict[int, int] = {}
     claimed: set[int] = set()

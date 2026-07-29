@@ -8,7 +8,7 @@ import matplotlib
 matplotlib.use("Agg")
 matplotlib.rcParams["pdf.fonttype"] = 42
 matplotlib.rcParams["ps.fonttype"] = 42
-import matplotlib.pyplot as plt
+import matplotlib.pyplot as plt                    # noqa: E402
 
 ORDER = ["imageseg_cg", "portfolio", "mis", "maxcut"]
 COLORS = {"maxcut": "#d1495b", "mis": "#e08a1e", "imageseg_cg": "#1565c0", "portfolio": "#2e7d32"}
@@ -33,9 +33,9 @@ def main() -> None:
         rs = sorted((r for r in by[app] if r["strength"] > 0), key=lambda r: r["strength"])
         xs = [r["strength"] for r in rs]
         ax.plot(xs, [r["full_mean"] for r in rs], "-o", color=COLORS[app], ms=4, lw=1.8, label=LABEL[app])
-        topo = sum(r["topo_mean"] for r in by[app]) / len(by[app])
+        topo = sum(r["topo_mean"] for r in by[app]) / len(by[app])            # eps-invariant floor
         ax.axhline(topo, ls="--", color=COLORS[app], lw=1.2, alpha=0.6)
-
+    # maxcut worst-case collapse (the tail)
     mc = sorted((r for r in by["maxcut"] if r["strength"] > 0), key=lambda r: r["strength"])
     ax.plot([r["strength"] for r in mc], [r["full_min"] for r in mc], ":", color=COLORS["maxcut"],
             lw=1.2, alpha=0.8, label="maxcut worst-case (min)")

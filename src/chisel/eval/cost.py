@@ -45,7 +45,7 @@ def attack_cost(n: int = 20, hardware: str = "advantage_system4", m: int = 0, se
         "qubits": len(ei.h),
         "couplers": len(ei.J),
         "timings": timings,
-
+        # the pipeline a passive adversary actually runs end to end
         "total_s": timings["infer_chains"] + timings["deaggregate"] + timings["support+h (full)"],
         "observations": 1,
         "oracle_calls": 0,
@@ -71,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
         for s in range(args.seeds):
             try:
                 rows.append(attack_cost(n=n, seed=s, p=p))
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 print(f"{n:>5}  FAIL {type(e).__name__}: {str(e)[:50]}")
                 break
         if not rows:

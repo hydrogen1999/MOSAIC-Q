@@ -43,17 +43,17 @@ def labels_from(app: str, bqm, dm) -> tuple[np.ndarray, np.ndarray]:
     qs = sorted(bqm.variables)
     ancilla = np.zeros(len(qs), dtype=np.int64)
     if app == "imageseg":
-        entity = np.array([dm.bit_to_px_case[v][0] for v in qs], dtype=np.int64)
+        entity = np.array([dm.bit_to_px_case[v][0] for v in qs], dtype=np.int64)   # pixel
     elif app == "portfolio":
         entity = np.empty(len(qs), dtype=np.int64)
         for i, v in enumerate(qs):
             if v in dm.share_bits:
-                entity[i] = dm.share_bits[v][0]
+                entity[i] = dm.share_bits[v][0]                                    # stock
             else:
-                entity[i] = dm.n_stocks; ancilla[i] = 1
+                entity[i] = dm.n_stocks; ancilla[i] = 1                            # shared slack group
     else:
         raise ValueError(f"unknown app {app!r}")
-    remap = {e: k for k, e in enumerate(sorted({int(x) for x in entity}))}
+    remap = {e: k for k, e in enumerate(sorted({int(x) for x in entity}))}         # contiguous 0..K-1
     entity = np.array([remap[int(x)] for x in entity], dtype=np.int64)
     return entity, ancilla
 
@@ -69,6 +69,7 @@ def build_instance(app: str, seed: int, **params) -> dict:
 
     return build_from(app, *generate(app, seed, **params))
 
+# ---- size-generalization split: TRAIN on small instances, TEST on larger held-out sizes ----
 _TRAIN = ([("imageseg", {"dims": d, "k": k}, s) for d, k in [(3, 2), (3, 3), (4, 2), (4, 3)]
            for s in range(10)]
           + [("portfolio", {"n": n}, s) for n in (6, 8, 10) for s in range(10)])

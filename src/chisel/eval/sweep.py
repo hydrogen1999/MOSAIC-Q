@@ -55,7 +55,7 @@ def sweep(
                             base, gt = embed_problem(
                                 logical, topo["hardware"], topo["m"], None, seed
                             )
-                        except Exception as exc:
+                        except Exception as exc:  # noqa: BLE001 - record and keep sweeping
                             failures.append({**tag, "error": f"{type(exc).__name__}: {exc}"})
                             continue
 

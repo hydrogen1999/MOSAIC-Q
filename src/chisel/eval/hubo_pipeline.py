@@ -29,7 +29,9 @@ def hubo_pipeline(
 
     poly = random_hubo(n=n, n_terms=n_terms, order=order, seed=seed)
     qubo, key = quadratize(poly, strength=strength)
-
+    # Ocean names ancillas '4*5', literally spelling the product. A submission carries qubit
+    # indices, not names, so the client relabels to integers — which also denies the attack a
+    # channel it must not use.
     relabel = {v: i for i, v in enumerate(sorted(qubo.variables, key=str))}
     qubo = cast(Any, qubo).relabel_variables(relabel, inplace=False)
     key_ancillas = {relabel[a]: tuple(relabel[x] for x in pair) for a, pair in key.ancillas.items()}
@@ -38,6 +40,7 @@ def hubo_pipeline(
     ising = qubo.change_vartype(dimod.SPIN, inplace=False)
     ei, gt = embed_problem(ising, "pegasus", m, None, seed)
 
+    # the physical ladder the QPU really applies
     if gauge:
         ei, _flipped = physical_gauge(ei, seed)
     if auto_scale:
@@ -45,16 +48,18 @@ def hubo_pipeline(
     if ice_sigma > 0:
         ei = inject_ice(ei, ice_sigma, seed)
 
+    # ---------------- keyless attack ----------------
     chains = infer_chains(ei, ChainInferConfig(method=method))
     rec_h, rec_J = deaggregate(ei, chains)
     recovered_ising = dimod.BinaryQuadraticModel.from_ising(dict(rec_h), dict(rec_J))
-
+    # the hardware's vartype is public, so converting back costs the adversary nothing
     recovered_qubo = recovered_ising.change_vartype(dimod.BINARY, inplace=False)
 
     lam = infer_penalty(recovered_qubo)
     ancillas = infer_ancillas(recovered_qubo, tol=tol)
     rec_terms = dequadratize(recovered_qubo, ancillas, lam) if lam else {}
 
+    # ---------------- scoring (uses the key; the attack never did) ----------------
     matched = match_chains(chains, gt)
     to_logical = {i: matched[i] for i in range(len(chains))}
     true_anc = set(key_ancillas)
@@ -74,7 +79,13 @@ def hubo_pipeline(
         for t in set(hi) & true_hi
         if abs(key_poly[t]) > 1e-9
     ]
-
+    # lambda is only recoverable UP TO THE GLOBAL SCALE, and that is the point: the motif
+    # (-2L, -2L, +L, +3L) is scale-INVARIANT, so auto_scale rescales lambda along with
+    # everything else. Comparing the inferred lambda to the client's original `strength` asks
+    # whether a scale-invariant quantity kept an absolute value it was never entitled to, and
+    # reports 0% even where ancilla recall is 0.800. The metric was wrong, not the attack.
+    # A metric that cannot be right is deleted rather than patched into looking right; what is
+    # meaningful here is whether the ancillas and terms come back, which the rest measures.
     return {
         "anc_recall": anc_recall,
         "term_precision": precision,
@@ -116,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
                         n=args.n, n_terms=args.terms, order=args.order, m=args.m, seed=s, **kwargs
                     )
                 )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - a failed rung is a result, not a crash
                 rows.append(
                     {
                         "anc_recall": 0.0,

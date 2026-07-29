@@ -54,7 +54,7 @@ def load_decoder(kind="v2c", path=None):
 def inv1_chains(v3, thr, ei_d, g):
 
     feat = featurize(ei_d, g)
-    qubits = sorted(ei_d.qubits())
+    qubits = sorted(ei_d.qubits())                                # node index i <-> qubit qubits[i]
     it = instance_from_arrays(feat["node_feat"], feat["edges"], feat["edge_feat"],
                               feat["edge_label"], feat["chain_id"])
     b = collate1([it])
@@ -65,8 +65,8 @@ def inv1_chains(v3, thr, ei_d, g):
     cl = e[r] if r.any() else None
     chains_idx = chains_from_scores(feat["n_nodes"], e, p, thr, cannot_link=cl)
     ari = chain_ari(feat["n_nodes"], e, p >= thr, feat["chain_id"], cannot_link=cl)
-    chains = [frozenset(qubits[i] for i in c) for c in chains_idx]
-    owner = {q: k for k, c in enumerate(chains) for q in c}
+    chains = [frozenset(qubits[i] for i in c) for c in chains_idx]  # node idx -> qubit id
+    owner = {q: k for k, c in enumerate(chains) for q in c}         # chain strength c* = median within-chain |J|
     within = [abs(float(w)) for (a, b), w in ei_d.J.items()
               if owner.get(a) is not None and owner.get(a) == owner.get(b)]
     cstar = float(np.median(within)) if within else None
@@ -84,7 +84,7 @@ def recovered_bqm(ei_d, chains, g, cstar=None, alpha=0.85):
     for (ia, ib), w in j_rec.items():
         la, lb = matched.get(ia), matched.get(ib)
         if la is not None and lb is not None and la >= 0 and lb >= 0 and la != lb:
-            if cstar is not None and abs(float(w)) >= alpha * cstar:
+            if cstar is not None and abs(float(w)) >= alpha * cstar:   # decoy tier -> drop
                 continue
             bqm.add_quadratic(la, lb, float(w))
     return bqm
@@ -92,14 +92,14 @@ def recovered_bqm(ei_d, chains, g, cstar=None, alpha=0.85):
 def run_one(app, params, seed, defense, s, v3, v3_thr, decode_fn):
     bqm, dm = generate(app, seed, **params)
     ei, g = embed_problem(bqm, CHIP, M, None, seed)
-    ei_d, _ = defended_ei(ei, g, defense, s, seed)
+    ei_d, _ = defended_ei(ei, g, defense, s, seed)        # defense changes couplers, not the embedding g
     chains, inv1_ari, cstar = inv1_chains(v3, v3_thr, ei_d, g)
-    brec = recovered_bqm(ei_d, chains, g)
-
+    brec = recovered_bqm(ei_d, chains, g)                 # cstar filter OFF: it conflates D1 noise-inflation
+    # with D6 decoys (no single magnitude threshold works for both). Kept dormant for a future gap-detector.
     if brec.num_variables < 2:
         return {"app": app, "inv1_ari": inv1_ari, "inv2": 0.0, "inv2_v1": 0.0, "n_rec": brec.num_variables}
-    ent, _ = labels_from(app, brec, dm)
-    inv2_ari = grouping_ari(decode_fn(brec, cstar), ent)
+    ent, _ = labels_from(app, brec, dm)                       # true entity of each recovered logical var
+    inv2_ari = grouping_ari(decode_fn(brec, cstar), ent)      # selected inv-2 decoder (default v2c trees)
     try:
         v1_ari = grouping_ari(structural_grouping(app, brec), ent)
     except Exception:
@@ -128,7 +128,7 @@ def main() -> None:
     if dpath and not os.path.isabs(dpath):
         dpath = os.path.join(HERE, dpath)
     decode_fn, dlabel = load_decoder(args.decoder, dpath)
-    if args.heldout:
+    if args.heldout:                                          # leak-free: strictly larger than any training size
         specs = [("portfolio", {"n": 12}), ("imageseg", {"dims": 5, "k": 2})]
     else:
         specs = ([("portfolio", {"n": n}) for n in (6, 8, 10)]

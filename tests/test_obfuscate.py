@@ -36,9 +36,9 @@ def test_upward_only_randomize_never_weakens_a_chain() -> None:
     obf = randomize_chain_strength(ei, gt, sigma=0.5, seed=1)
     chains = _chain_edges(ei, gt)
     mags = [abs(obf.J[e]) for e in chains]
-    assert all(obf.J[e] < 0 for e in chains)
-    assert min(mags) >= CS - 1e-9
-    assert max(mags) > CS
+    assert all(obf.J[e] < 0 for e in chains)  # still ferromagnetic
+    assert min(mags) >= CS - 1e-9  # never weakened
+    assert max(mags) > CS  # but no longer a single repeated value
 
 def test_symmetric_randomize_is_the_self_sabotaging_variant() -> None:
 
@@ -59,7 +59,7 @@ def test_jitter_destroys_the_repeated_value_spike() -> None:
 
     ei, gt, _ = _embed()
     chains = _chain_edges(ei, gt)
-    assert len({round(abs(ei.J[e]), 6) for e in chains}) == 1
+    assert len({round(abs(ei.J[e]), 6) for e in chains}) == 1  # one repeated value
     obf = randomize_chain_strength(ei, gt, sigma=1e-3, seed=1)
     assert len({round(abs(obf.J[e]), 6) for e in chains}) > 1
 
@@ -83,11 +83,13 @@ def test_gauge_preserves_magnitudes_but_flips_signs() -> None:
 def test_decoys_disconnected_and_logical_still_recoverable() -> None:
     ei, gt, graph = _embed()
     obf = add_decoys(ei, n_decoy_nodes=4, chain_strength=CS, seed=3)
-    assert len(obf.qubits()) > len(ei.qubits())
+    assert len(obf.qubits()) > len(ei.qubits())  # decoy qubits were added
 
+    # the real logical problem is still exactly recoverable with the key
     _, recovered_J = contract_with_key(obf, gt)
     assert set(recovered_J) == {tuple(sorted(e)) for e in graph.edges()}
 
+    # no coupler bridges the real and decoy components
     real = set(gt.qubit_to_logical())
     for a, b in obf.J:
         assert (a in real) == (b in real)

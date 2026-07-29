@@ -47,7 +47,7 @@ def run_one(dims: int, k: int, seed: int) -> dict:
     clean = _score(bqm, dm, gt)
     try:
         rec = _score(_recovered_bqm_abs(ei, chains, g), dm, gt)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         rec = {"px": -1, "cases": -1, "relerr": float("nan"), "ok": False, "err": str(e)}
     return {"dims": dims, "k": k, "seed": seed, "pixels": dm.n_pixels, "bits": bqm.num_variables,
             "chain_ari": round(float(ps.get("ari", float("nan"))), 4),
@@ -70,7 +70,7 @@ def main() -> None:
         for seed in range(args.seeds):
             try:
                 r = run_one(dims, args.k, seed)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 print(f"  dims={dims} k={args.k} s{seed} FATAL {type(e).__name__}: {e}", file=sys.stderr)
                 continue
             rows.append(r)

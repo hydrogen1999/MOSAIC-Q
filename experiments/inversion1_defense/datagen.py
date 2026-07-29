@@ -14,9 +14,9 @@ from experiments.inversion1_defense.harness import baseline_channels, defended_e
 from experiments.portfolio.generator import dwave_portfolio
 
 CHIP, M = "advantage_system4", 16
-OUT = os.path.expanduser("~/chisel/experiments/inversion1_defense/data")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
-def mk_maxcut(seed):
+def mk_maxcut(seed):                     # graph app: h=0 -> h-grouping is EMPTY (worst case)
     g = nx.random_regular_graph(3, 24, seed=seed)
     r = np.random.default_rng(seed)
     b = dimod.BinaryQuadraticModel(dimod.SPIN)
@@ -25,9 +25,9 @@ def mk_maxcut(seed):
     return b
 
 APPS = {
-    "imageseg_cg": lambda s: image_seg_qubo(4, 3, seed=s)[0],
-    "portfolio":   lambda s: dwave_portfolio(8, seed=s)[0],
-    "maxcut":      mk_maxcut,
+    "imageseg_cg": lambda s: image_seg_qubo(4, 3, seed=s)[0],   # uniform h
+    "portfolio":   lambda s: dwave_portfolio(8, seed=s)[0],     # informative h
+    "maxcut":      mk_maxcut,                                   # h = 0
 }
 DEFENSES = [("none", 0.0)] + [(d, s) for d in ("D1_noise", "D2_intrachain_asym", "D3_varied_strength")
                               for s in (0.3, 0.6, 0.9)]
@@ -54,7 +54,7 @@ def main():
                 print(f"  {name:42s} nodes={feat['n_nodes']:3d} chains={feat['n_chains']:2d} "
                       f"eff={base['effective']:.3f}", file=sys.stderr)
     json.dump(manifest, open(os.path.join(OUT, "manifest.json"), "w"), indent=1)
-
+    # summary: mean effective baseline per (app, defense)
     print(f"\nwrote {len(manifest)} instances -> {OUT}", file=sys.stderr)
     import statistics
     agg = {}

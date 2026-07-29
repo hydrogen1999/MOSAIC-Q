@@ -33,7 +33,7 @@ def _column_relerr(a_hat: np.ndarray, a_true: np.ndarray) -> float:
                 continue
             col = a_hat[:, k]
             cc = float(col @ col) or 1.0
-            alpha = float(target @ col) / cc
+            alpha = float(target @ col) / cc  # best scalar (carries the sign)
             e = float(np.linalg.norm(alpha * col - target)) / denom
             if e < best:
                 best, best_k = e, k
@@ -54,11 +54,13 @@ def _ica_coupling_error(
     if len(trimmed) == 0 or len(real) == 0 or len(centred) <= len(trimmed):
         return float("nan"), 0
     cols = [index_of[v] for v in real]
-    x = centred[:, cols]
+    x = centred[:, cols]  # 2^o x |real|
     a_true = np.array(
         [[float(logical.quadratic.get((min(v, k), max(v, k)), 0.0)) for k in trimmed] for v in real]
     )
-
+    # Recovery is exact IFF this has full column rank. A trimmed variable with too few retained
+    # neighbours makes its column dependent, and its coupling is then entangled with another's —
+    # a genuine identifiability boundary, not an estimator failure. rank == o => exact.
     rank_deficit = len(trimmed) - int(np.linalg.matrix_rank(a_true)) if np.any(a_true) else len(
         trimmed
     )
@@ -80,10 +82,10 @@ def _robust_ica_mixing(x: np.ndarray, o: int, restarts: int = 16) -> np.ndarray 
                 n_components=o, whiten="unit-variance", max_iter=6000, tol=1e-12, random_state=r
             )
             sources = ica.fit_transform(x)
-        except Exception:
+        except Exception:  # noqa: BLE001 - a failed restart is skipped, not fatal
             continue
         mags = np.abs(sources)
-
+        # |s| should be constant (all sources +/-1); its spread per component measures the miss
         q = float(np.max(np.std(mags, axis=0) / (np.mean(mags, axis=0) + 1e-12)))
         if q < best_q:
             best_q, best_mixing = q, np.asarray(ica.mixing_)
@@ -109,6 +111,7 @@ def multiquery_attack(
     logical = _logical(graph, problem, seed)
     trimmed, subproblems, _assignments = topology_trim(logical, o, seed)
 
+    # One template embedding, reused across the family — Enigma's own recommendation.
     _, template_gt = embed_problem(subproblems[0], "pegasus", m, None, seed)
     embedding = template_gt.embedding
 
@@ -118,19 +121,22 @@ def multiquery_attack(
         ei, _gt = embed_with(obfuscated, embedding, "pegasus", m, None)
         submissions.append(ei)
 
+    # ---------------- keyless attack ----------------
     chains = infer_chains(submissions[0], ChainInferConfig(method=method))
     rows: list[list[float]] = []
     for ei in submissions:
         rec_h, rec_J = deaggregate(ei, chains)
-
+        # ValueGuard's tau is a global scalar; the retained-retained couplings are invariant
+        # across the family, so normalising by their max removes it exactly.
         scale = max((abs(w) for w in rec_J.values()), default=1.0)
         rows.append([rec_h.get(i, 0.0) / scale for i in range(len(chains))])
     observed = np.array(rows, dtype=float)
 
-    recovered_h = observed.mean(axis=0)
+    recovered_h = observed.mean(axis=0)  # z cancels over the full hypercube
     centred = observed - recovered_h
     recovered_gram = centred.T @ centred / len(observed)
 
+    # ---------------- scoring (uses the key; the attack never did) ----------------
     matched = match_chains(chains, template_gt)
     retained = [v for v in sorted(logical.variables) if v not in trimmed]
     true_retained_J = [
@@ -148,16 +154,19 @@ def multiquery_attack(
         variable = matched[i]
         if variable in retained:
             index_of[variable] = i
-
+            # Can the batch itself tell decoys from real variables? The Gram diagonal
+            # (sum_k J_ik^2 over the TRIMMED k) is a signal no single submission carries:
+            # trimming is exactly what destroyed those couplings.
             h_scores.append(abs(float(recovered_h[i])))
             gram_scores.append(float(recovered_gram[i][i]))
             decoy_flags.append(variable in decoys)
             if variable in decoys:
-                continue
+                continue  # score recovery of the REAL problem only
             true_h = float(logical.linear.get(variable, 0.0)) / norm
             if abs(true_h) > 1e-9:
                 h_errors.append(abs(recovered_h[i] - true_h) / abs(true_h))
 
+    # true Gram of the trimmed couplings: G[u][v] = sum_k J_uk J_vk / norm^2
     for u in retained:
         for v in retained:
             if u not in index_of or v not in index_of:
@@ -186,6 +195,8 @@ def multiquery_attack(
         a = auc(scores, decoy_flags)
         return round(max(a, 1 - a), 3) if a == a else float("nan")
 
+    # The Gram is the covariance's limit; ICA on the raw 2^o observations recovers the trimmed
+    # couplings THEMSELVES, up to gauge — this is what makes it exact recovery, not just A A^T.
     ica_err, rank_deficit = _ica_coupling_error(
         centred, index_of, retained, decoys, trimmed, logical
     )
@@ -196,7 +207,7 @@ def multiquery_attack(
         "o": o,
         "n_decoy": len(decoys),
         "coupling_ica_relerr": round(ica_err, 6) if ica_err == ica_err else float("nan"),
-        "coupling_rank_deficit": rank_deficit,
+        "coupling_rank_deficit": rank_deficit,  # 0 => J_{R,T} full rank => recovery exact
         "n_submissions": len(subproblems),
         "value_guard": use_value_guard,
         "median_h_rel_err": round(float(np.median(h_errors)), 6) if h_errors else float("nan"),

@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+# Upper ends of the published ranges. Deliberately pessimistic: the guard must never
+# under-estimate, because an under-estimate is money the user did not agree to spend.
 PROGRAMMING_US = 20_000.0
 OVERHEAD_US = 20_000.0
 ANNEAL_US = 20.0

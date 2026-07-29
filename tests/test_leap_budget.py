@@ -44,7 +44,7 @@ def test_refuses_before_submitting_when_over_budget(tmp_path) -> None:
 
 def test_stops_a_runaway_loop_at_the_cap(tmp_path) -> None:
 
-    qpu = MockQPU(access_us=100_000.0)
+    qpu = MockQPU(access_us=100_000.0)  # 0.1 s per call
     guard = GuardedSampler(qpu, _budget(tmp_path, limit=0.35))
     completed = 0
     with pytest.raises(BudgetExceeded):
@@ -90,6 +90,7 @@ def test_corrupt_ledger_fails_closed(tmp_path) -> None:
 
 def test_estimate_never_undercharges_a_real_response(tmp_path) -> None:
 
+    # a realistic small-problem response: 15.8 ms programming + 1000 * ~91 us
     realistic_us = 15_800 + 1000 * (20 + 50 + 21)
     assert estimate_access_us(1000) > realistic_us
 
@@ -111,6 +112,6 @@ def test_plan_reports_whether_an_experiment_fits(tmp_path) -> None:
 def test_limit_must_be_stated_explicitly(tmp_path) -> None:
 
     with pytest.raises(TypeError):
-        QpuBudget(ledger_path=tmp_path / "l.json")
+        QpuBudget(ledger_path=tmp_path / "l.json")  # type: ignore[call-arg]
     with pytest.raises(ValueError):
         QpuBudget(limit_seconds=0.0, ledger_path=tmp_path / "l.json")

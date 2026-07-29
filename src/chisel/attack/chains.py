@@ -10,7 +10,7 @@ from chisel.embedding.embed import Edge, EmbeddedIsing
 @dataclass(frozen=True)
 class ChainInferConfig:
 
-    method: str = "spike"
+    method: str = "spike"  # "spike" (CHISEL) | "adaptive" | "naive" (baseline)
     naive_threshold: float = 1.5
     spike_decimals: int = 6
     max_chain_fraction: float = 0.5
@@ -41,7 +41,7 @@ def two_means_threshold(values: list[float], iters: int = 100) -> float:
         return 0.0
     lo, hi = min(values), max(values)
     if hi - lo < 1e-12:
-        return hi + 1.0
+        return hi + 1.0  # degenerate: one scale only -> nothing looks like a chain
     c_lo, c_hi = lo, hi
     for _ in range(iters):
         mid = (c_lo + c_hi) / 2.0

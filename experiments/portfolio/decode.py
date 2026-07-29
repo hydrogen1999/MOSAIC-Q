@@ -39,7 +39,7 @@ def recover_sigma(bqm, dm: DecodeMap, price: np.ndarray, alpha: float = 1.0,
             key = tuple(sorted((vi, vj)))
             if key not in jq:
                 continue
-            m = 2.0 * jq[key] / (price[a] * price[b] * pvi * pvj)
+            m = 2.0 * jq[key] / (price[a] * price[b] * pvi * pvj)  # = alpha*cov[a,b] + gamma
             acc[a, b] += m
             cnt[a, b] += 1
             if a != b:
@@ -109,7 +109,7 @@ def recover_sigma_nomap(bqm, n_stocks: int | None = None, alpha: float = 1.0
     np.fill_diagonal(kc, 0.0)
 
     rown = np.linalg.norm(kc, axis=1)
-    slack = rown < 0.25 * (np.median(rown) + 1e-12)
+    slack = rown < 0.25 * (np.median(rown) + 1e-12)   # slack rows collapse after removing gamma
     share = np.where(~slack)[0]
     diag = {"gamma_hat": gamma, "n_slack_inferred": int(slack.sum()),
             "gamma_over_cov": float(gamma / (np.median(np.abs(kc[np.ix_(share, share)])) + 1e-12))}
@@ -144,5 +144,5 @@ def rel_err_upto_scale(sigma_hat: np.ndarray, sigma: np.ndarray) -> float:
     if mask.sum() == 0:
         return float("nan")
     a, b = sigma_hat[mask], sigma[mask]
-    scale = float(a @ b) / float(a @ a) if float(a @ a) > 0 else 0.0
+    scale = float(a @ b) / float(a @ a) if float(a @ a) > 0 else 0.0  # best-fit b ~ scale*a
     return float(np.linalg.norm(scale * a - b) / (np.linalg.norm(b) + 1e-12))

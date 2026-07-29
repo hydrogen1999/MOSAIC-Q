@@ -59,6 +59,10 @@ def repeated_atoms(ei: EmbeddedIsing, chain_edges: set[Any], decimals: int = 9) 
 
 def refine_with_h(ei: EmbeddedIsing, target: Any = None) -> list[frozenset[int]]:
 
+    # Hoist the refutation set OUT of the loop. It used to be recomputed once per edge —
+    # O(E) calls of an O(E·d) routine, i.e. O(E²·d) — which made the whole attack look
+    # quadratic in measurement while the analysis said linear. The measurement was right and
+    # the implementation was wrong; the analysis was describing code that did not exist.
     refuted = refuted_chain_edges(ei, target)
     components = support_components(ei, target, refuted)
     by_h: dict[int, float] = {q: round(abs(float(b)), 9) for q, b in ei.h.items()}

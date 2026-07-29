@@ -102,6 +102,7 @@ def batch_features(
         ei, _ = embed_with(obf, embedding, "pegasus", m, None)
         submissions.append(ei)
 
+    # ---- keyless attack ----
     chains = infer_chains(submissions[0], ChainInferConfig(method=method))
     rows = []
     for ei in submissions:
@@ -113,6 +114,10 @@ def batch_features(
     centred = observed - recovered_h
     gram = centred.T @ centred / len(observed)
 
+    # The recovered contracted graph is the adversary's real object: they see not just each
+    # variable's degree but the LOCAL STRUCTURE around it. A decoy wired in uniformly at
+    # random has no reason to sit inside its neighbours' cliques, so clustering separates it
+    # from a real variable in any workload whose graph is not itself uniformly random.
     recovered = nx.Graph()
     recovered.add_nodes_from(range(len(chains)))
     recovered.add_edges_from(contract(submissions[0], chains))
@@ -121,6 +126,7 @@ def batch_features(
     rec_tri = nx.triangles(recovered)
     max_jacc = _max_jaccard(recovered)
 
+    # ---- scoring (uses the key; the attack never did) ----
     matched = match_chains(chains, template_gt)
     retained = {v for v in logical.variables if v not in trimmed}
     feats, labels = [], []
@@ -247,6 +253,7 @@ def decoy_id(
     x_all = np.vstack([f for f, _ in per_instance])
     y_all = np.concatenate([lab for _, lab in per_instance])
 
+    # per-channel identifiability (no learning at all)
     single = {}
     for j, name in enumerate(FEATURES):
         a = auc(x_all[:, j].tolist(), y_all.tolist())
@@ -267,7 +274,7 @@ def decoy_id(
         "auc_logistic_lo": ci[0],
         "auc_logistic_hi": ci[1],
         "p_vs_chance": round(_perm_pvalue(logistic), 4),
-
+        # NOT 0.5: max(a,1-a) is biased upward under the null. Print it beside every AUC.
         "chance_floor": chance_floor(int(y_all.sum()), int((~y_all).sum())),
         "auc_boosted": _auc_of(_cv_scores(per_instance, "boosted")),
     }
@@ -312,7 +319,7 @@ def main(argv: list[str] | None = None) -> int:
                     seeds=args.seeds,
                 )
             except ValueError:
-
+                # model_matched needs the host's latent parameters; only geometric carries them
                 print(f"{family:<11}{scheme:<16}{'— host carries no latent generator —':>46}")
                 continue
             ci = f"[{r['auc_logistic_lo']:.3f}, {r['auc_logistic_hi']:.3f}]"

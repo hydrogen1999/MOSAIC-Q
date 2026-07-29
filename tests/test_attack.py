@@ -24,7 +24,7 @@ def test_two_means_splits_bimodal_magnitudes() -> None:
     assert 1.0 < two_means_threshold([1.0, 1.0, 1.0, 2.0, 2.0, 2.0]) < 2.0
 
 def test_two_means_on_single_scale_finds_no_chains() -> None:
-
+    # If every coupler has the same magnitude, nothing should look like a chain.
     assert two_means_threshold([1.0, 1.0, 1.0]) > 1.0
 
 def test_adaptive_recovers_true_chains_when_clean() -> None:

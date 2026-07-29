@@ -41,7 +41,7 @@ def main() -> None:
         by[q2c[e[0]]].append(e)
     multi = [es for es in by.values() if len(es) > 1]
 
-    def per_chain_cv(J):
+    def per_chain_cv(J):                                  # mean coefficient-of-variation WITHIN a chain
         return float(np.mean([_cv([J[e] for e in es]) for es in multi]))
 
     print(f"instance: image-seg {args.dims}x{args.dims}, K={args.k} | "
@@ -54,7 +54,7 @@ def main() -> None:
     print(f"[1b] WITHIN-chain CV: before={per_chain_cv(ei.J):.4f} after={per_chain_cv(ei_d.J):.4f}  "
           f"(D2 breaks this >0; D3 keeps it 0 -> uniform within, varied across)")
 
-    def sum_change(J):
+    def sum_change(J):                                    # mean relative change of per-chain sum|J|
         out = []
         for es in multi:
             b = sum(abs(float(ei.J[e])) for e in es)

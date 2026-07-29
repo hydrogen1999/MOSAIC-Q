@@ -46,8 +46,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         print("dry run: nothing submitted, nothing charged")
         return 0
-    print(f"solver: {qpu.solver.id}\n")
+    print(f"solver: {qpu.solver.id}\n")  # type: ignore[union-attr]
 
+    # ---------------------------------------------------------------- C1
     print("=== C1: chain break AND solution quality vs chain strength ===")
     print("SA claims stronger is strictly better. Ask the machine.")
     print(f"{'kappa':>7}{'chain J':>10}{'chain break':>13}{'mean energy':>13}{'p(optimal)':>12}")
@@ -80,6 +81,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\nBUDGET STOP (nothing sent): {exc}")
     print(f"\n{budget.summary()}")
 
+    # ---------------------------------------------------------------- C2
     print("\n=== C2: does the KEYLESS-recovered problem anneal to the client's answer? ===")
     print(f"{'seed':>5}{'orig best':>11}{'recovered best':>16}{'exact opt':>11}{'agree':>7}")
     print("-" * 50)
@@ -108,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
             order2 = sorted(recovered.variables, key=str)
             a = [orig.sample[v] for v in order]
             b = [rec.sample[v] for v in order2]
-            agree = a == b or a == [-s for s in b]
+            agree = a == b or a == [-s for s in b]  # recovery is up to a global gauge
             print(f"{seed:>5}{orig.energy:>11.3f}{rec.energy:>16.3f}{opt:>11.3f}{str(agree):>7}")
     except BudgetExceeded as exc:
         print(f"\nBUDGET STOP (nothing sent): {exc}")

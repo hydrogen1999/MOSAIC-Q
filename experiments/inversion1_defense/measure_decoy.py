@@ -16,7 +16,7 @@ for t in tasks:
              if e not in programmed and q2c.get(e[0]) is not None and q2c.get(e[1]) is not None
              and q2c.get(e[0]) != q2c.get(e[1])]
     if chain_e:
-        per_app[t["app"]].append(len(cands) / len(chain_e))
+        per_app[t["app"]].append(len(cands) / len(chain_e))     # max achievable decoy density s
 print(f"{'app':12s} {'max phys decoy density (cands/chain_couplers)':>46s}")
 for a in ["maxcut", "mis", "imageseg_cg", "portfolio"]:
     if per_app[a]:

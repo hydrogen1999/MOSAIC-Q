@@ -88,7 +88,10 @@ def embed_problem(
     if chain_strength is None:
         chain_strength = float(uniform_torque_compensation(logical_bqm))
     target = target_graph(hardware, m)
-
+    # The source must be a GRAPH, not an edge list: a variable that carries a bias but no
+    # coupling (e.g. one whose every neighbour was trimmed away) appears in no edge, so an
+    # edge-list source silently drops it and embed_bqm then raises MissingChainError. Such
+    # variables are legitimate and still need a chain.
     source = nx.Graph()
     source.add_nodes_from(logical_bqm.variables)
     source.add_edges_from(logical_bqm.quadratic)
@@ -165,7 +168,7 @@ def contract_with_key(
     for (a, b), weight in ei.J.items():
         la, lb = phys_to_logical.get(a), phys_to_logical.get(b)
         if la is None or lb is None or la == lb:
-            continue
+            continue  # decoy qubit (unmapped) or chain-internal coupler
         key = canonical_edge((la, lb))
         logical_J[key] = logical_J.get(key, 0.0) + weight
     return logical_h, logical_J

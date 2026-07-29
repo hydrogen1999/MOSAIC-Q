@@ -31,13 +31,13 @@ def defended_J(ei, q2chain, kind, s, rng):
     chain_e = [e for e in J if q2chain.get(e[0]) == q2chain.get(e[1]) and q2chain.get(e[0]) is not None]
     cs = float(np.median([abs(J[e]) for e in chain_e])) if chain_e else 1.0
     out = dict(J)
-    if kind == "D1_noise":
+    if kind == "D1_noise":                          # add ±s*cs to ALL couplers (logical problem changes)
         for e in J:
             out[e] = J[e] + float(rng.uniform(-s, s)) * cs
-    elif kind == "D2_intrachain_asym":
+    elif kind == "D2_intrachain_asym":              # chain couplers vary WITHIN a chain (logical exact)
         for e in chain_e:
             out[e] = J[e] * (1.0 + float(rng.uniform(-s, s)))
-    elif kind == "D3_varied_strength":
+    elif kind == "D3_varied_strength":              # per-CHAIN uniform factor (across chains varied)
         fac = {}
         for e in chain_e:
             c = q2chain[e[0]]

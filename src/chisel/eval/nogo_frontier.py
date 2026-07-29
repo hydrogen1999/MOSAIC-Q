@@ -55,8 +55,10 @@ def frontier_cell(
     rms = float(np.sqrt(np.mean(np.square(j_prob)))) if j_prob else 0.0
     utc = float(np.mean(j_chain))
 
+    # how much of the problem's own bulk sits ABOVE the chain? that is the hiding room.
     above = sum(1 for v in j_prob if v > utc) / len(j_prob) if j_prob else 0.0
 
+    # attacker retuned per cell: best method wins, and we record which
     best_f1, best_method = -1.0, "none"
     for method in METHODS:
         chains = infer_chains(ei, ChainInferConfig(method=method))
@@ -65,11 +67,17 @@ def frontier_cell(
         if f1 > best_f1:
             best_f1, best_method = f1, method
 
+    # the support channel: magnitude-free, so no chain-strength policy touches it
     refuted = refuted_chain_edges(ei)
     prob_edges = set(ei.J) - chain_edges
     support_power = len(refuted & prob_edges) / len(prob_edges) if prob_edges else float("nan")
     support_sound = not (refuted & chain_edges)
 
+    # PHYSICAL VALIDITY. Widening the weight range is the only way to push a chain toward the
+    # problem's bulk, but auto_scale divides everything by max|coef|/range, so a wide range
+    # drives the SMALLEST couplings under the analog noise floor. A cell where the weakest
+    # coupling the QPU implements is below ICE is not private — the problem is simply not
+    # being solved. Reporting privacy there would be "privacy by destroying the problem".
     alpha = scale_factor(ei)
     weakest_implemented = min(j_prob) / alpha if j_prob else 0.0
     return {

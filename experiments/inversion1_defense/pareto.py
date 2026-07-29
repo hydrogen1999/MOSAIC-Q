@@ -73,10 +73,10 @@ def _figure(rows, out_dir) -> None:
     try:
         import matplotlib
         matplotlib.use("Agg")
-        matplotlib.rcParams["pdf.fonttype"] = 42
+        matplotlib.rcParams["pdf.fonttype"] = 42          # no Type-3 fonts (venue rule)
         matplotlib.rcParams["ps.fonttype"] = 42
         import matplotlib.pyplot as plt
-    except Exception as e:
+    except Exception as e:                                 # data still written; figure optional
         print(f"(figure skipped: {e})")
         return
     colors = {"D1_noise": "#d1495b", "D2_intrachain_asym": "#2e7d32",

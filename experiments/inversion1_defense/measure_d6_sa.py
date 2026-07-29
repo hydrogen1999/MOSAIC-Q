@@ -16,6 +16,7 @@ def solve(bqm, seed):
 def maxcut_value(bqm, s):
     return sum(w * (s[a] != s[b]) for (a, b), w in bqm.quadratic.items())
 
+# representative larger instances: real chains + plentiful decoys
 WANT = {"maxcut": ["reg3-unit-n32", "reg4-unit-n48", "er-unit-n48"],
         "mis": ["reg3-n32", "er-n32"],
         "imageseg_cg": ["d4k3", "d5k2"],
@@ -57,13 +58,13 @@ for t in picked:
         bqm_c = bqm.copy()
         for (a, b), w in decoy.items():
             bqm_c.add_interaction(a, b, w)
-        xc, _ = solve(bqm_c, seed=1)
-        Ec_on_orig = bqm.energy(xc)
+        xc, _ = solve(bqm_c, seed=1)                      # optimum of the corrupted problem
+        Ec_on_orig = bqm.energy(xc)                       # ...scored on the client's TRUE objective
         d = sum(x0[v] != xc[v] for v in varlist)
-        if t["app"] == "maxcut":
+        if t["app"] == "maxcut":                          # h=0 -> global Z2 symmetry; count up to a global flip
             d = min(d, n - d)
         ham = 100.0 * d / n
-
+        # objective loss: cut-ratio for maxcut; for others, gap relative to the coupling scale (|E0| can be ~0)
         if t["app"] == "maxcut" and cut0:
             objtag = f"cut {maxcut_value(bqm, xc)/cut0:.3f}"
         else:

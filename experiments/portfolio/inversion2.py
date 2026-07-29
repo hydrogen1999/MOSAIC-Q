@@ -54,7 +54,7 @@ def _relative_weights(mat: np.ndarray, members: np.ndarray) -> np.ndarray:
         rr = [mat[int(i), l] / mat[pivot, l] for l in outside]
         ws.append(float(np.median(rr)))
     w = np.array(ws)
-    return w / w.min()
+    return w / w.min()  # smallest place-value (2^0) normalised to 1
 
 def infer_decode_map(bqm, price: np.ndarray, *, tol: float = 1e-9) -> tuple[DecodeMap, dict]:
 
@@ -67,15 +67,15 @@ def infer_decode_map(bqm, price: np.ndarray, *, tol: float = 1e-9) -> tuple[Deco
     g = float(price.min())
 
     members = {c: np.where(labels == c)[0] for c in clusters}
-    mult = {}
-    base_w = {}
+    mult = {}       # cluster -> {bit index: place-value multiplier 1,2,4,...}
+    base_w = {}     # cluster -> price proxy (row-norm / multiplier)
     for c in clusters:
         r = np.round(_relative_weights(mat, members[c])).astype(int)
         mult[c] = dict(zip(members[c].tolist(), r.tolist()))
         base_w[c] = float(np.median([rownorm[i] / mu for i, mu in mult[c].items()]))
 
     order_p = list(np.argsort(price))
-    best = None
+    best = None  # (score, slack_cluster, cluster_to_stock)
     for cstar in clusters:
         others = sorted((c for c in clusters if c != cstar), key=lambda c: base_w[c])
         c2s = {others[k]: int(order_p[k]) for k in range(len(others))}
@@ -90,7 +90,7 @@ def infer_decode_map(bqm, price: np.ndarray, *, tol: float = 1e-9) -> tuple[Deco
             continue
         gamma = float(np.median(gpairs))
         resid = mat - 0.5 * gamma * np.outer(w, w)
-        np.fill_diagonal(resid, 0.0)
+        np.fill_diagonal(resid, 0.0)  # M has no self-coupling; the rank-1 diagonal is spurious
         score = float(np.linalg.norm(resid[sm]) / (np.linalg.norm(resid) + 1e-30))
         if best is None or score < best[0]:
             best = (score, cstar, c2s)

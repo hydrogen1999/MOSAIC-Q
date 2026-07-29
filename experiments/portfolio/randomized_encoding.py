@@ -10,12 +10,12 @@ from experiments.portfolio.generator import DecodeMap, _add_square
 
 @dataclass(frozen=True)
 class MultiGroundTruth:
-    sigma: np.ndarray
-    price: np.ndarray
-    ret: np.ndarray
+    sigma: np.ndarray            # (n,n) covariance
+    price: np.ndarray            # (n,)
+    ret: np.ndarray              # (n,)
     alpha: float
-    a_c: list
-    gamma_c: list
+    a_c: list                    # list of (n,) constraint coefficient vectors (a_c[0] = price = budget)
+    gamma_c: list                # list of penalty weights
     n_constraints: int
     n_decoys: int
 
@@ -45,6 +45,7 @@ def portfolio_multi(n: int, seed: int = 0, *, n_constraints: int = 1, n_decoys: 
             vid += 1
         share_atoms.append(atoms)
 
+    # objective: alpha * risk - returns
     for a in range(n):
         for b in range(n):
             for va, ca in share_atoms[a]:
@@ -59,6 +60,7 @@ def portfolio_multi(n: int, seed: int = 0, *, n_constraints: int = 1, n_decoys: 
         for var, pv in share_atoms[s]:
             bqm.add_linear(var, -r_s * pv)
 
+    # K linear constraints -> penalties, each with its own slack + weight
     g = float(price.min())
     slack_bits: dict[int, float] = {}
     a_c_list, gamma_c_list = [], []
@@ -67,7 +69,7 @@ def portfolio_multi(n: int, seed: int = 0, *, n_constraints: int = 1, n_decoys: 
         base = float(a_c @ max_shares)
         Bc = 0.7 * base
         gamma_c = 10.0 * alpha * float(np.abs(cov_price).max()) * float(max_shares.max() ** 2)
-        gamma_c *= (1.0 if c == 0 else float(rng.uniform(0.3, 3.0)))
+        gamma_c *= (1.0 if c == 0 else float(rng.uniform(0.3, 3.0)))  # unknown, varied per constraint
         kz = max(1, int(math.ceil(math.log2(Bc / g + 1))))
         terms = [(var, float(a_c[s]) * pv) for s in range(n) for var, pv in share_atoms[s]]
         for b in range(kz):
@@ -79,6 +81,7 @@ def portfolio_multi(n: int, seed: int = 0, *, n_constraints: int = 1, n_decoys: 
         a_c_list.append(a_c)
         gamma_c_list.append(gamma_c)
 
+    # decoy bits: weak random couplings to a few real bits (no semantic meaning)
     real = list(range(vid))
     for _ in range(n_decoys):
         for _ in range(rng.integers(2, 5)):

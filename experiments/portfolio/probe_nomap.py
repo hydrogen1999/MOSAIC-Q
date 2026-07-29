@@ -38,11 +38,13 @@ def run_one(n: int, seed: int) -> dict:
     truth = [frozenset(c) for c in g.embedding.values()]
     ps = partition_scores(chains, truth, sorted(ei.qubits()))
 
+    # clean-QUBO structured no-map (reference: pure decoder, no attack noise)
     dm_c, diag_c = infer_decode_map(bqm, gt.price)
     sig_c, _ = recover_sigma(bqm, dm_c, gt.price, alpha=gt.alpha)
     clean = {"map_acc": map_accuracy(dm_c, dm),
              "sigma_relerr": rel_err_upto_scale(sig_c, gt.sigma), "n_clusters": diag_c["n_clusters"]}
 
+    # recovered-QUBO structured no-map (the real attack)
     rec = {"map_acc": float("nan"), "sigma_relerr": float("nan"), "n_clusters": -1, "err": None}
     try:
         brec = _recovered_bqm_abs(ei, chains, g)
@@ -51,7 +53,7 @@ def run_one(n: int, seed: int) -> dict:
         rec = {"map_acc": map_accuracy(dm_hat, dm),
                "sigma_relerr": rel_err_upto_scale(sig_hat, gt.sigma),
                "n_clusters": diag["n_clusters"], "err": None}
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         rec["err"] = f"{type(e).__name__}: {e}"
 
     return {"n_stocks": n, "seed": seed, "logical_vars": bqm.num_variables,
@@ -78,7 +80,7 @@ def main() -> None:
         for seed in range(args.seeds):
             try:
                 r = run_one(n, seed)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 print(f"  n={n} s{seed} FATAL {type(e).__name__}: {e}", file=sys.stderr)
                 continue
             rows.append(r)

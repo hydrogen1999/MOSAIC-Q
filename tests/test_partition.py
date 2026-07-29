@@ -26,8 +26,8 @@ def test_the_banned_metric_flatters_the_do_nothing_baseline() -> None:
 
     ei, _gt, truth, qubits = _instance()
     s = partition_scores(singleton_baseline(qubits), truth, qubits)
-    assert s["chain_recall"] > 0.4
-    assert s["chain_precision"] < 0.4
+    assert s["chain_recall"] > 0.4  # flattering
+    assert s["chain_precision"] < 0.4  # while precision exposes it
     assert s["recall_floor"] == s["chain_recall"]
 
 def test_perfect_recovery_scores_one_everywhere() -> None:

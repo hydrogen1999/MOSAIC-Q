@@ -31,10 +31,10 @@ def _assemble(n_nodes: int, edges: np.ndarray, selected: np.ndarray,
         if ra == rb:
             continue
         if rb in forbid[ra] or ra in forbid[rb]:
-            continue
-        parent[rb] = ra
+            continue                                    # cannot-link: skip this merge
+        parent[rb] = ra                                 # merge rb -> ra
         forbid[ra] |= forbid[rb]
-        for r in forbid[rb]:
+        for r in forbid[rb]:                            # rewrite others' references rb -> ra
             forbid[r].discard(rb)
             forbid[r].add(ra)
 

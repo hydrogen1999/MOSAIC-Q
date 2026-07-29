@@ -22,18 +22,19 @@ DEFENSES = [("none", 0.0)] + [
     (d, s) for d in ("D1_noise", "D2_intrachain_asym", "D3_varied_strength", "D4_weightpreserving",
                      "D5_h_redistribute")
     for s in (0.2, 0.4, 0.6, 0.8)] + [
-    ("Dtopo_decoy_phys", s) for s in (0.5, 1.0, 2.0, 3.0)]
+    ("Dtopo_decoy_phys", s) for s in (0.5, 1.0, 2.0, 3.0)]     # physical-constrained decoys (higher density)
 
+# ---------------------------------------------------------------- problem builders (app x size)
 def mk_maxcut(topo: str, weights: str, n: int, seed: int) -> dimod.BinaryQuadraticModel:
     if topo == "reg3":
         g = nx.random_regular_graph(3, n, seed=seed)
     elif topo == "reg4":
         g = nx.random_regular_graph(4, n, seed=seed)
     elif topo == "er":
-        g = nx.gnm_random_graph(n, 2 * n, seed=seed)
+        g = nx.gnm_random_graph(n, 2 * n, seed=seed)      # avg degree ~4
     else:
         raise ValueError(topo)
-    return maxcut_ising(g, weights=weights, seed=seed)
+    return maxcut_ising(g, weights=weights, seed=seed)     # h = 0; logunif = native hard case
 
 def mk_mis(topo: str, n: int, seed: int) -> dimod.BinaryQuadraticModel:
     if topo == "reg3":
@@ -42,37 +43,37 @@ def mk_mis(topo: str, n: int, seed: int) -> dimod.BinaryQuadraticModel:
         g = nx.gnm_random_graph(n, 2 * n, seed=seed)
     else:
         raise ValueError(topo)
-    return mis_ising(g)
+    return mis_ising(g)                                    # graph app with h != 0 (penalty biases)
 
 def embedding_tasks(imageseg_only_dims=None) -> list[dict]:
 
     tasks: list[dict] = []
-    if imageseg_only_dims:
+    if imageseg_only_dims:                                  # graph-cut MRF grid (the paper's model), digit scale
         for dims in imageseg_only_dims:
             for k in (2, 3):
                 for seed in range(6):
                     tasks.append({"app": "imageseg_grid", "size_key": f"d{dims}k{k}", "seed": seed,
                                   "mk": (lambda d=dims, kk=k, s=seed: grid_seg_qubo(d, d, k=kk, seed=s)[0])})
         return tasks
-
+    # maxcut — the target regime (h=0); most diversity
     for topo in ("reg3", "reg4", "er"):
         for weights in ("unit", "logunif"):
             for n in (16, 24, 32, 48):
                 for seed in range(8):
                     tasks.append({"app": "maxcut", "size_key": f"{topo}-{weights}-n{n}", "seed": seed,
                                   "mk": (lambda t=topo, w=weights, nn=n, s=seed: mk_maxcut(t, w, nn, s))})
-
+    # MIS — the second graph problem (h != 0 from the penalty), completes the graph application
     for topo in ("reg3", "er"):
         for n in (16, 24, 32):
             for seed in range(8):
                 tasks.append({"app": "mis", "size_key": f"{topo}-n{n}", "seed": seed,
                               "mk": (lambda t=topo, nn=n, s=seed: mk_mis(t, nn, s))})
-
+    # imageseg complete-graph — uniform-h target regime
     for dims, k in ((3, 2), (3, 3), (4, 2), (4, 3), (5, 2), (5, 3)):
         for seed in range(8):
             tasks.append({"app": "imageseg_cg", "size_key": f"d{dims}k{k}", "seed": seed,
                           "mk": (lambda d=dims, kk=k, s=seed: image_seg_qubo(d, kk, seed=s)[0])})
-
+    # portfolio — informative-h anchor
     for n in (6, 8, 10, 12):
         for seed in range(8):
             tasks.append({"app": "portfolio", "size_key": f"n{n}", "seed": seed,
@@ -103,7 +104,7 @@ def main() -> None:
         try:
             bqm = t["mk"]()
             ei, g = embed_problem(bqm, CHIP, M, None, t["seed"])
-        except Exception as e:
+        except Exception as e:                              # skip a bad embedding, keep the shard alive
             n_fail += 1
             print(f"[skip idx={idx}] {embed_id}: {type(e).__name__}: {e}", file=sys.stderr)
             continue

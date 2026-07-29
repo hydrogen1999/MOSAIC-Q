@@ -48,8 +48,8 @@ def instance_from_arrays(node_feat: np.ndarray, edges: np.ndarray, edge_feat: np
     th, t1, t2 = _triangles(edges)
     return {
         "x": torch.from_numpy(np.asarray(node_feat, np.float32)),
-        "edges": torch.from_numpy(edges),
-        "edge_feat": torch.from_numpy(efeat),
+        "edges": torch.from_numpy(edges),                      # (E,2) undirected
+        "edge_feat": torch.from_numpy(efeat),                  # (E,F)
         "edge_label": torch.from_numpy(np.asarray(edge_label, np.float32)),
         "refuted": torch.from_numpy((efeat[:, REFUTED_COL] > 0.5)),
         "chain_id": torch.from_numpy(np.asarray(chain_id, np.int64)),
@@ -139,7 +139,7 @@ def split_names(manifest: list[dict], *, mode: str = "embedding", seed: int = 0,
     rng = random.Random(seed)
     pool = [e for e in embeds if e not in test_ids]
     rng.shuffle(pool)
-    if mode == "embedding":
+    if mode == "embedding":                                    # carve test from the pool too
         n_test = max(1, int(round(test_frac * len(pool))))
         test_ids = set(pool[:n_test]); pool = pool[n_test:]
     n_val = max(1, int(round(val_frac * len(embeds))))

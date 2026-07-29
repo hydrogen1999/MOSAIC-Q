@@ -36,9 +36,9 @@ def test_node_permutation_equivariance():
     model = EdgeStateGNN(d=32).eval()
     with torch.no_grad():
         base = model(collate([instance_from_arrays(nf, EDGES, ef, el, CHAIN)]))
-        perm = np.array([3, 0, 5, 1, 4, 2])
+        perm = np.array([3, 0, 5, 1, 4, 2])           # old id -> new id
         nf_p = np.empty_like(nf); nf_p[perm] = nf
         chain_p = np.empty_like(CHAIN); chain_p[perm] = CHAIN
-        edges_p = perm[EDGES]
+        edges_p = perm[EDGES]                          # same edge order, relabeled endpoints
         permd = model(collate([instance_from_arrays(nf_p, edges_p, ef, el, chain_p)]))
-    assert torch.allclose(base, permd, atol=1e-4)
+    assert torch.allclose(base, permd, atol=1e-4)     # per-edge logits invariant to node relabeling

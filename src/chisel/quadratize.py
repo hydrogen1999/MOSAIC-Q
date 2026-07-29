@@ -10,7 +10,7 @@ import dimod
 class QuadratizationKey:
 
     poly: dict[frozenset[int], float]
-    ancillas: dict[Any, tuple[Any, Any]]
+    ancillas: dict[Any, tuple[Any, Any]]  # ancilla -> the pair it replaces
     strength: float
 
 def random_hubo(

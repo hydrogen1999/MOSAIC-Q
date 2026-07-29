@@ -76,7 +76,7 @@ def main() -> None:
     print(f"[inv2] train {len(train)} (nodes {tr_n[0]}-{tr_n[-1]}), test {len(test)} "
           f"(nodes {te_n[0]}-{te_n[-1]})", flush=True)
 
-    v1_test = _v1_scores(test)
+    v1_test = _v1_scores(test)                         # model-independent -> compute once
     log(event="v1_baseline", test_ari_v1=v1_test)
     model = NodeGroupGNN(d=args.dim, n_blocks=args.blocks)
     opt = torch.optim.Adam(model.parameters(), lr=args.lr)
@@ -105,7 +105,8 @@ def main() -> None:
     te2 = _v2_scores(model, test, thr)
     torch.save({"state_dict": model.state_dict(), "dim": args.dim, "blocks": args.blocks,
                 "thr": thr, "apps": apps}, os.path.join(out, "decoder_v2.pt"))
-
+    # diagnostic (NOT an attack claim): per-app best-on-test threshold, to tell a threshold-transfer gap
+    # (oracle >> train-selected) from a real embedding size-gen gap (oracle ~ train-selected).
     by_thr = {t: _v2_scores(model, test, t) for t in THRS}
     oracle = {a: max(by_thr[t][a] for t in THRS) for a in te2}
     tr2 = _v2_scores(model, train, thr)

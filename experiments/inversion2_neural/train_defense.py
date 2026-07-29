@@ -36,8 +36,10 @@ def main() -> None:
     args = ap.parse_args()
     v3, v3t = load_v3()
     tr, _ = size_split()
-    tr = tr[::2]
+    tr = tr[::2]                                          # subsample specs; multi-strength adds the volume
 
+    # multi-strength augmentation: the stressors (D1 noise, D6 decoy) at several strengths/densities so
+    # v2b sees the full corruption range; the harmless value defenses at one representative strength.
     def strengths_for(d):
         if d == "none":
             return [0.0]

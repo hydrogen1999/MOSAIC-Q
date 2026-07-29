@@ -17,7 +17,7 @@ __all__ = [
     "recovered_logical_edges",
 ]
 
-from chisel.metrics.partition import (
+from chisel.metrics.partition import (  # noqa: E402
     as_labels,
     partition_scores,
     singleton_baseline,

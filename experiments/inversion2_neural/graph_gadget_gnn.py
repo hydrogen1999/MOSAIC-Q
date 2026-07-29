@@ -69,7 +69,7 @@ def train(pool, *, epochs, lr=2e-3, batch_size=8, seed=0, device="cpu"):
             opt.zero_grad()
             _emb, anc_logit = model(b)
             y = b["ancilla"]
-            pw = ((1 - y).sum() / y.sum().clamp(min=1)).detach()
+            pw = ((1 - y).sum() / y.sum().clamp(min=1)).detach()               # ancillas are a minority
             loss = F.binary_cross_entropy_with_logits(anc_logit, y, pos_weight=pw)
             loss.backward()
             opt.step()

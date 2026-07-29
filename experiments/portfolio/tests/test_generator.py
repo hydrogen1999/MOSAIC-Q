@@ -8,7 +8,7 @@ def _sample(x, slack_count, dm):
 
     s = {}
     for var, (stock, pv) in dm.share_bits.items():
-        b = pv.bit_length() - 1
+        b = pv.bit_length() - 1  # pv == 2**b
         s[var] = 1 if ((int(x[stock]) >> b) & 1) else -1
     for var, pv in dm.slack_bits.items():
         b = round(math.log2(pv / dm.slack_granularity))
@@ -19,7 +19,7 @@ def test_shapes_and_decode_map_total():
     bqm, dm, gt = dwave_portfolio(6, seed=0)
     assert bqm.vartype.name == "SPIN"
     assert dm.n_stocks == 6
-
+    # every logical variable is accounted for as either a share bit or a slack bit
     assert set(bqm.variables) == set(dm.share_bits) | set(dm.slack_bits)
     assert gt.sigma.shape == (6, 6)
 
@@ -39,7 +39,7 @@ def test_energy_roundtrip_exact():
 def test_wrong_placevalue_breaks_roundtrip():
 
     bqm, dm, gt = dwave_portfolio(6, seed=0)
-
+    # corrupt: swap one share bit's place-value
     bad = dict(dm.share_bits)
     v = next(iter(bad))
     stock, pv = bad[v]
@@ -48,4 +48,4 @@ def test_wrong_placevalue_breaks_roundtrip():
     x = np.array([1] * gt.sigma.shape[0])
     e_bqm = bqm.energy(_sample(x, 0, dm_bad))
     e_ana = analytic_objective(x, 0, gt, dm_bad)
-    assert abs(e_bqm - e_ana) > 1e-6
+    assert abs(e_bqm - e_ana) > 1e-6  # the corruption is detectable

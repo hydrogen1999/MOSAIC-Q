@@ -14,7 +14,7 @@ from experiments.inversion1_defense.train import _best_threshold, evaluate
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", required=True)
+    ap.add_argument("--model", required=True)          # e.g. models/attack_v1_base/model.pt
     ap.add_argument("--data", default="data_v4")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()

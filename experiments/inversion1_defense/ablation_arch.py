@@ -6,7 +6,7 @@ import os
 import statistics
 import warnings
 
-warnings.filterwarnings("ignore")
+warnings.filterwarnings("ignore")   # sklearn ARI emits a per-call UserWarning; keep the log readable
 
 import torch
 from torch.utils.data import DataLoader

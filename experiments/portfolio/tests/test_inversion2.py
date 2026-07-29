@@ -27,4 +27,4 @@ def test_clustering_separates_slack():
         bqm, dm, gt = dwave_portfolio(8, seed=seed)
         _, diag = infer_decode_map(bqm, gt.price)
         assert diag["slack_cluster_size"] == len(dm.slack_bits)
-        assert diag["slack_score"] < 1e-3
+        assert diag["slack_score"] < 1e-3  # true slack rows vanish after gamma rank-1 removal

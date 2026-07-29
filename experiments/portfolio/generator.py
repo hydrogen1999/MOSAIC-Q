@@ -9,27 +9,27 @@ import numpy as np
 @dataclass(frozen=True)
 class DecodeMap:
 
-    share_bits: dict[int, tuple[int, int]]
-    slack_bits: dict[int, float]
+    share_bits: dict[int, tuple[int, int]]  # logical var -> (stock index, share place-value 2**b)
+    slack_bits: dict[int, float]            # logical var -> money place-value (g * 2**b)
     slack_granularity: float
     n_stocks: int
 
 @dataclass(frozen=True)
 class GroundTruth:
 
-    sigma: np.ndarray
-    price: np.ndarray
-    ret: np.ndarray
+    sigma: np.ndarray   # (n, n) covariance
+    price: np.ndarray   # (n,)
+    ret: np.ndarray     # (n,) average returns
     budget: float
     alpha: float
     gamma: float
-    max_shares: np.ndarray
+    max_shares: np.ndarray  # (n,) U_a
 
 def _add_square(bqm: dimod.BinaryQuadraticModel, terms: list[tuple[str, float]],
                 scale: float, const: float = 0.0) -> None:
 
     for v1, c1 in terms:
-        for v2, c2 in terms:
+        for v2, c2 in terms:  # all ordered pairs -> quadratic coeff is 2*c_i*c_j, as (Σt)^2 needs
             p = scale * c1 * c2
             if v1 == v2:
                 bqm.add_linear(v1, p)
@@ -95,10 +95,10 @@ def dwave_portfolio(n: int, seed: int = 0, *, alpha: float = 0.5, gamma: float |
         budget = 6.0 * float(np.median(price))
     max_shares = np.minimum(2 ** max_bits - 1,
                             np.maximum(1, np.floor(budget / price)).astype(int))
-    cov_price = sigma * np.outer(price, price)
+    cov_price = sigma * np.outer(price, price)  # C[a,b] = cov*price*price
 
     bqm = dimod.BinaryQuadraticModel(dimod.BINARY)
-    vid = 0
+    vid = 0  # sequential INTEGER variable labels (embed_problem casts labels to int)
     share_atoms: list[list[tuple[int, float]]] = []
     share_bits: dict[int, tuple[int, int]] = {}
     for s in range(n):
@@ -110,6 +110,7 @@ def dwave_portfolio(n: int, seed: int = 0, *, alpha: float = 0.5, gamma: float |
             vid += 1
         share_atoms.append(atoms)
 
+    # slack z in [0, B] at granularity g = cheapest share, so sum p.x + z = B is representable.
     g = float(price.min())
     kz = max(1, int(math.ceil(math.log2(budget / g + 1))))
     slack_atoms: list[tuple[int, float]] = []
@@ -120,6 +121,7 @@ def dwave_portfolio(n: int, seed: int = 0, *, alpha: float = 0.5, gamma: float |
         slack_bits[vid] = pv
         vid += 1
 
+    # objective: alpha * risk  -  returns
     for a in range(n):
         for b in range(n):
             _add_bilinear(bqm, share_atoms[a], share_atoms[b], alpha * float(cov_price[a, b]))
@@ -128,6 +130,7 @@ def dwave_portfolio(n: int, seed: int = 0, *, alpha: float = 0.5, gamma: float |
         for var, pv in share_atoms[s]:
             bqm.add_linear(var, -r_s * pv)
 
+    # budget penalty: gamma * (sum_a price_a x_a + z - B)^2
     if gamma is None:
         gamma = 10.0 * alpha * float(np.abs(cov_price).max()) * float(max_shares.max() ** 2)
     gamma *= gamma_factor

@@ -29,7 +29,7 @@ def test_weight_nomap_up_to_permutation():
         for dims, k in [(3, 2), (4, 3), (3, 4)]:
             bqm, dm, gt = image_seg_qubo(dims, k, seed=seed)
             w_hat, diag = infer_weight_nomap(bqm)
-            perm = align_pixels(diag["bit_pixel"], dm)
+            perm = align_pixels(diag["bit_pixel"], dm)   # perm[true] = inferred
             assert set(perm.tolist()) == set(range(dims * dims)), "pixel alignment not a bijection"
             w_aligned = w_hat[np.ix_(perm, perm)]
             rel = weight_rel_err(w_aligned, gt.weight)

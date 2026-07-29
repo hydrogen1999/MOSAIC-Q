@@ -49,7 +49,7 @@ def test_mis_problem_couplers_repeat_refuting_spikes_premise() -> None:
     chain_edges = {e for e in ei.J if q2l.get(e[0]) is not None and q2l[e[0]] == q2l.get(e[1])}
     stats = repeated_atoms(ei, chain_edges)
     assert stats["n_distinct"] <= 5
-
+    # the largest repeated group of PROBLEM couplers dwarfs the number of chain couplers
     assert stats["largest_repeat"] > len(chain_edges)
 
 def test_weighted_maxcut_couplers_mostly_do_not_repeat() -> None:
@@ -74,8 +74,9 @@ def test_spike_selects_by_magnitude_not_by_count_and_the_guard_does_not_fire_on_
         mags = {e: round(abs(w), 6) for e, w in ei.J.items()}
         repeated = [v for v, c in Counter(mags.values()).items() if c >= 2]
 
+        # problem couplers repeat, and more often than chains do
         assert len(repeated) > 1
-
+        # ...but the chain magnitude is the HIGHEST repeat, which is what spike selects on
         assert max(repeated) == pytest.approx(next(iter({mags[e] for e in chain_edges})))
         picked = set(spike_edges(ei))
         assert picked == chain_edges

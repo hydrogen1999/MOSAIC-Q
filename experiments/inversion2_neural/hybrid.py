@@ -21,7 +21,7 @@ def hybrid_instance(app, bqm, dm, cstar=None):
 class HybridPairDecoder(nn.Module):
     def __init__(self, n_rel: int = N_FEAT, d: int = 48, n_blocks: int = 3, hidden: int = 64):
         super().__init__()
-        self.gnn = NodeGroupGNN(d=d, n_blocks=n_blocks)
+        self.gnn = NodeGroupGNN(d=d, n_blocks=n_blocks)          # -> L2-normalized node embeddings
         self.head = _mlp(n_rel + 2 * d, hidden, 1)
 
     def forward(self, batch):

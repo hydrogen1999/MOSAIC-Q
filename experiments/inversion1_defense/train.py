@@ -21,12 +21,12 @@ THRESHOLDS = np.linspace(0.1, 0.9, 17)
 def graph_balanced_loss(logits: Tensor, y: Tensor, refuted: Tensor, graph: Tensor, ng: int,
                         lam: float) -> Tensor:
 
-    sp_neg = torch.nn.functional.softplus(logits)
-    sp_pos = torch.nn.functional.softplus(-logits)
+    sp_neg = torch.nn.functional.softplus(logits)      # penalizes predicting positive on y=0
+    sp_pos = torch.nn.functional.softplus(-logits)      # penalizes predicting negative on y=1
     pos = (y > 0.5)
     neg = (~pos) & (~refuted)
-    lpos = _masked_graph_mean(sp_pos, pos, graph, ng)
-    lneg = _masked_graph_mean(sp_neg, neg, graph, ng)
+    lpos = _masked_graph_mean(sp_pos, pos, graph, ng)   # per-graph mean positive loss
+    lneg = _masked_graph_mean(sp_neg, neg, graph, ng)   # per-graph mean unresolved-negative loss
     return _nanmean(lpos) + lam * _nanmean(lneg)
 
 def _masked_graph_mean(vals: Tensor, mask: Tensor, graph: Tensor, ng: int) -> Tensor:
@@ -102,7 +102,7 @@ def main() -> None:
     ap.add_argument("--lam", type=float, default=2.0)
     ap.add_argument("--lr", type=float, default=2e-3)
     ap.add_argument("--init", default=None, help="checkpoint to initialize from (fine-tune); adopts its architecture")
-    ap.add_argument("--split", default="embedding")
+    ap.add_argument("--split", default="embedding")     # or leave_app_out / leave_large_out
     ap.add_argument("--holdout-app", default=None)
     ap.add_argument("--only-defense", default=None, help="isolate one defense: train/eval on none + this")
     ap.add_argument("--seed", type=int, default=0)
@@ -114,7 +114,7 @@ def main() -> None:
     out_dir = os.path.join(os.path.dirname(__file__), args.out)
     os.makedirs(out_dir, exist_ok=True)
     manifest = load_manifest(data_dir)
-    if args.only_defense:
+    if args.only_defense:                                # isolate one defense (+ the no-defense baseline)
         keep = {"none", args.only_defense}
         manifest = [r for r in manifest if r["defense"] in keep]
     meta = {r["name"]: r for r in manifest}
@@ -130,10 +130,10 @@ def main() -> None:
 
     ds = InversionDataset(data_dir, sp["train"])
     dl = DataLoader(ds, batch_size=args.batch, shuffle=True, collate_fn=collate,
-                    num_workers=6, persistent_workers=True)
+                    num_workers=6, persistent_workers=True)   # parallel npz load: digit-scale instances are heavy
     n_edge_feat = load_instance(os.path.join(data_dir, sp["train"][0] + ".npz"))["edge_feat"].shape[1]
     emit({"event": "model", "n_edge_feat": n_edge_feat, "dim": args.dim})
-    if args.init:
+    if args.init:                                        # fine-tune: adopt the checkpoint's architecture + weights
         init_path = args.init if os.path.isabs(args.init) else os.path.join(os.path.dirname(__file__), args.init)
         ck = torch.load(init_path, map_location=device)
         model = EdgeStateGNN(d=ck.get("dim", args.dim), n_edge_feat=n_edge_feat).to(device)

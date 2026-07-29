@@ -34,7 +34,7 @@ class ResMLP(nn.Module):
 class FTTransformer(nn.Module):
     def __init__(self, n_feat: int = 7, d: int = 64, heads: int = 8, layers: int = 3, dropout: float = 0.1):
         super().__init__()
-        self.weight = nn.Parameter(torch.randn(n_feat, d) * 0.02)
+        self.weight = nn.Parameter(torch.randn(n_feat, d) * 0.02)   # per-feature embedding (scaled by value)
         self.bias = nn.Parameter(torch.zeros(n_feat, d))
         self.cls = nn.Parameter(torch.randn(1, d) * 0.02)
         enc = nn.TransformerEncoderLayer(d, heads, dim_feedforward=2 * d, dropout=dropout,
@@ -43,9 +43,9 @@ class FTTransformer(nn.Module):
         self.head = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, 1))
 
     def forward(self, x: Tensor) -> Tensor:
-        tok = x.unsqueeze(-1) * self.weight.unsqueeze(0) + self.bias.unsqueeze(0)
-        cls = self.cls.unsqueeze(0).expand(x.shape[0], -1, -1)
-        h = self.enc(torch.cat([cls, tok], dim=1))
+        tok = x.unsqueeze(-1) * self.weight.unsqueeze(0) + self.bias.unsqueeze(0)   # (B, n_feat, d)
+        cls = self.cls.unsqueeze(0).expand(x.shape[0], -1, -1)                      # (B, 1, d)
+        h = self.enc(torch.cat([cls, tok], dim=1))                                 # (B, n_feat+1, d)
         return self.head(h[:, 0]).squeeze(-1)
 
 def train_scorer(build_fn, X: np.ndarray, y: np.ndarray, epochs: int = 200, lr: float = 2e-3,

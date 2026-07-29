@@ -21,7 +21,7 @@ def _train_clean():
 def test_tree_groups_clean():
     bundle = _train_clean()
     for app, kw in APPS:
-        for seed in (4, 5):
+        for seed in (4, 5):                                      # held-out seeds
             bqm, dm = generate(app, seed, **kw)
             true, _ = labels_from(app, bqm, dm)
             assert grouping_ari(group_via_tree(bundle, bqm), true) >= 0.9

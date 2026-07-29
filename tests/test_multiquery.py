@@ -29,15 +29,15 @@ def test_decoys_survive_the_batch_attack() -> None:
         problem="mis", family="er", n=10, o=2, use_value_guard=True, n_decoy=4, seed=0
     )
     assert r["n_decoy"] == 4
-    assert r["median_h_rel_err"] < 1e-9
-    assert r["ident_from_h"] < 0.9
+    assert r["median_h_rel_err"] < 1e-9  # real variables still recovered exactly
+    assert r["ident_from_h"] < 0.9  # but the decoys are not thereby exposed
 
 def test_batch_features_shape_and_labels() -> None:
     x, y = batch_features(problem="mis", family="er", n=10, n_decoy=4, o=2, seed=0)
     assert x.shape[0] == y.shape[0]
     assert x.shape[1] == len(FEATURES)
     assert y.dtype == np.bool_
-    assert 0 < y.sum() < len(y)
+    assert 0 < y.sum() < len(y)  # both classes present, else AUC is undefined
 
 def test_batch_recovers_trimmed_couplings_exactly_when_identifiable() -> None:
 
@@ -53,7 +53,7 @@ def test_batch_recovers_trimmed_couplings_exactly_when_identifiable() -> None:
                 method=method,
                 seed=seed,
             )
-            if r["coupling_rank_deficit"] == 0:
+            if r["coupling_rank_deficit"] == 0:  # exact IFF J_{R,T} is full column rank
                 assert r["coupling_ica_relerr"] < 1e-6, f"{problem} seed{seed}: full rank => exact"
 
 def test_complete_mis_is_the_rank_deficient_exception() -> None:
@@ -68,5 +68,5 @@ def test_complete_mis_is_the_rank_deficient_exception() -> None:
         method="adaptive",
         seed=0,
     )
-    assert r["gram_max_rel_err"] < 1e-9
-    assert r["coupling_ica_relerr"] > 0.5
+    assert r["gram_max_rel_err"] < 1e-9  # Gram still exact
+    assert r["coupling_ica_relerr"] > 0.5  # couplings not identifiable (rank deficient)

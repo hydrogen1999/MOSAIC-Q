@@ -15,21 +15,21 @@ def test_collate_offsets_disjoint_union():
     b = _tiny(4, [[0, 1], [2, 3], [1, 3]])
     batch = collate([a, b])
     assert batch["n_nodes"] == 7 and batch["n_graphs"] == 2
-
+    # graph b's edges must be offset by graph a's node count (3)
     assert batch["edges"][2:].min() >= 3
     assert list(batch["edge_graph"]) == [0, 0, 1, 1, 1]
     assert batch["edge_feat"].shape == (5, 6)
 
 def test_incidence_covers_both_directions():
     a = _tiny(3, [[0, 1], [1, 2]])
-    assert a["inc_center"].shape[0] == 2 * a["edges"].shape[0]
+    assert a["inc_center"].shape[0] == 2 * a["edges"].shape[0]   # each edge -> 2 directed entries
 
 def test_triangle_incidence_and_collate_offset():
-    a = _tiny(3, [[0, 1], [1, 2], [0, 2]])
+    a = _tiny(3, [[0, 1], [1, 2], [0, 2]])       # triangle {0,1,2}: each of 3 edges has 1 common neighbour
     assert a["tri_host"].shape[0] == 3
     batch = collate([a, _tiny(3, [[0, 1], [1, 2], [0, 2]])])
     assert batch["tri_host"].shape[0] == 6
-    assert batch["tri_e1"][3:].min() >= 3
+    assert batch["tri_e1"][3:].min() >= 3        # 2nd graph's triangle edge-ids offset by graph a's 3 edges
 
 def _fake_manifest():
     rows = []
@@ -51,8 +51,8 @@ def test_split_keeps_embeddings_disjoint_and_whole():
     for split, names in sp.items():
         for nm in names:
             e = name2embed[nm]
-            assert embed2split.setdefault(e, split) == split
-
+            assert embed2split.setdefault(e, split) == split      # no embed_id straddles two splits
+    # every instance placed exactly once
     assert sum(len(v) for v in sp.values()) == len(m)
 
 def test_leave_app_out_puts_whole_app_in_test():

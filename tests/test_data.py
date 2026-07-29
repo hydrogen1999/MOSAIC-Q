@@ -52,5 +52,5 @@ def test_real_subgraphs_are_independent_hosts_with_real_structure() -> None:
     for g in hosts:
         assert nx.is_connected(g)
         density = g.number_of_edges() / (g.number_of_nodes() * (g.number_of_nodes() - 1) / 2)
-
+        # real structure retained: ER's clustering equals its density by construction
         assert nx.average_clustering(g) > 1.5 * density

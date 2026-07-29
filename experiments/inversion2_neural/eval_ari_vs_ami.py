@@ -38,7 +38,7 @@ def main() -> None:
                 ei, g = embed_problem(bqm, CHIP, M, None, seed)
                 ei_d, _ = defended_ei(ei, g, defense, s, seed)
                 chains, _a, cstar = inv1_chains(v3, thr, ei_d, g)
-
+                # chain partition (inversion-1): recovered chain id vs true chain id, over shared qubits
                 true_ch = {q: li for li, qs in enumerate(g.embedding.values()) for q in qs}
                 pred_ch = {q: ci for ci, c in enumerate(chains) for q in c}
                 common = [q for q in true_ch if q in pred_ch]
@@ -46,7 +46,7 @@ def main() -> None:
                     tl = [true_ch[q] for q in common]; pl = [pred_ch[q] for q in common]
                     agg[("chain", app, "ari")].append(float(ARI(tl, pl)))
                     agg[("chain", app, "ami")].append(float(AMI(tl, pl)))
-
+                # entity grouping (inversion-2)
                 brec = recovered_bqm(ei_d, chains, g)
                 if brec.num_variables < 2:
                     continue

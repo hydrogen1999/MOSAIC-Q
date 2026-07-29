@@ -17,7 +17,7 @@ from experiments.inversion2_neural.pipeline import CHIP, HERE, M, inv1_chains, l
 
 TRAIN_DEFENSES = ("none", "D1_noise", "Dtopo_decoy_phys")
 REPORT_DEFENSES = ("none", "D1_noise", "Dtopo_decoy_phys")
-MAG_THR = 0.5
+MAG_THR = 0.5   # magnitude-clean hardcode: drop pixel-edges with |J| >= MAG_THR * c*
 
 def adj_preserve(pred_flat, rows, cols) -> float:
     pos = {i: (int(pred_flat[i]) // cols, int(pred_flat[i]) % cols) for i in range(rows * cols)}
@@ -49,10 +49,10 @@ def build_pixel_graph(brec, rows, cols, k, cstar):
         deg[pu] += 1; deg[pv] += 1
     grid = {(min(i, j), max(i, j)) for i, j in _neighbours(rows, cols)}
     cs = cstar if cstar else 1.0
-    max_ew = max(ew.values()) if ew else 1.0
-    A_raw = np.zeros((rows * cols, rows * cols))
-    for (pu, pv) in ew:
-        A_raw[pu, pv] = A_raw[pv, pu] = 1.0
+    max_ew = max(ew.values()) if ew else 1.0                # decoys are the largest inter-pixel coupler (c*)
+    A_raw = np.zeros((rows * cols, rows * cols))            # raw (decoy-corrupted) spectral layout, for the
+    for (pu, pv) in ew:                                     # structural feature: a decoy connects pixels the
+        A_raw[pu, pv] = A_raw[pv, pu] = 1.0                 # layout places far apart (long-range shortcut)
     try:
         lay = recover_positions(A_raw, rows, cols)
         lpos = {i: (int(lay[i]) // cols, int(lay[i]) % cols) for i in range(rows * cols)}
@@ -63,7 +63,7 @@ def build_pixel_graph(brec, rows, cols, k, cstar):
     for (pu, pv), w in ew.items():
         edges.append((pidx[pu], pidx[pv]))
         ldist = (abs(lpos[pu][0] - lpos[pv][0]) + abs(lpos[pu][1] - lpos[pv][1])) / (rows + cols)
-        efeat.append([w / cs, w / max_ew, ldist, ec[(pu, pv)] / k])
+        efeat.append([w / cs, w / max_ew, ldist, ec[(pu, pv)] / k])   # layout-distance = long-range decoy signal
         elabel.append(1.0 if (pu, pv) in grid else 0.0)
         orig.append((pu, pv))
     return {"node_feat": node_feat, "edges": np.array(edges, dtype=np.int64).reshape(-1, 2),
@@ -80,9 +80,9 @@ def collate(insts):
         e = torch.as_tensor(it["edges"], dtype=torch.long).reshape(-1, 2)
         fe = torch.as_tensor(it["edge_feat"], dtype=torch.float32).reshape(-1, 4)
         if e.numel():
-            ei.append(torch.cat([e, e.flip(1)], 0) + off)
+            ei.append(torch.cat([e, e.flip(1)], 0) + off)          # bidirectional for message passing
             ef.append(torch.cat([fe, fe], 0))
-            se.append(e + off)
+            se.append(e + off)                                     # one-direction edges to score
             sef.append(fe)
             sl.append(torch.as_tensor(it["edge_label"], dtype=torch.float32))
         off += n
@@ -108,7 +108,7 @@ class EdgeCleaner(torch.nn.Module):
         return self.head(torch.cat([zi * zj, (zi - zj).abs(), batch["score_efeat"]], dim=-1)).squeeze(-1)
 
 def sample_grid(rng):
-
+    # grids where the spectral layout is reliable on clean (small/tiny grids give degenerate eigenmodes)
     return {"rows": int(rng.integers(5, 7)), "cols": int(rng.integers(6, 8)),
             "k": 3, "sigma": float(rng.choice([30.0, 40.0, 50.0]))}
 
@@ -148,7 +148,7 @@ def train(pool, *, epochs, lr=2e-3, batch_size=8, seed=0, device="cpu"):
             b = {k: (v.to(device) if torch.is_tensor(v) else v) for k, v in b.items()}
             opt.zero_grad()
             logit = model(b); y = b["score_label"]
-            pw = ((1 - y).sum() / y.sum().clamp(min=1)).detach()
+            pw = ((1 - y).sum() / y.sum().clamp(min=1)).detach()   # decoys can outnumber real edges
             F.binary_cross_entropy_with_logits(logit, y, pos_weight=pw).backward()
             opt.step()
     return model
@@ -156,7 +156,7 @@ def train(pool, *, epochs, lr=2e-3, batch_size=8, seed=0, device="cpu"):
 def eval_instance(model, it, device="cpu") -> dict:
     n_pix, rows, cols = it["n_pix"], it["rows"], it["cols"]
     raw = layout_score(it["orig"], n_pix, rows, cols)
-    thr = MAG_THR * it["cstar"]
+    thr = MAG_THR * it["cstar"]                                # naive magnitude hardcode: drop chain-strength tier
     magclean = layout_score([o for o in it["orig"] if it["ew"][o] < thr], n_pix, rows, cols)
     b = collate([it])
     b = {k: (v.to(device) if torch.is_tensor(v) else v) for k, v in b.items()}

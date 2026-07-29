@@ -67,7 +67,8 @@ def compile_cost(
         "alpha": round(alpha, 3),
         "calls": calls,
         "qubit_calls": qubits * calls,
-
+        # what the QPU actually implements: problem couplers after the auto-scale divide.
+        # This is the signal ICE competes with; smaller = closer to the noise floor.
         "eff_signal": rms / alpha,
     }
 

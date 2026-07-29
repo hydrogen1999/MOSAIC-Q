@@ -37,14 +37,16 @@ def test_gauge_is_not_free_under_an_asymmetric_range() -> None:
         _ei({0: 0.0}, {(0, 1): 1.6}), per_qubit_coupling_range=None, _explicit=True
     )
     assert negative != positive
-    assert negative == pytest.approx(0.8)
-    assert positive == pytest.approx(1.6)
+    assert negative == pytest.approx(0.8)  # -1.6 / -2.0
+    assert positive == pytest.approx(1.6)  # +1.6 / +1.0
 
 def test_per_qubit_aggregate_limit_binds_on_strong_chains() -> None:
 
+    # one qubit joined by five chain couplers of -2.0 each: total -10.0, within [-18, 15]
     ok = {(0, i): -2.0 for i in range(1, 6)}
     assert scale_factor(_ei({0: 0.0}, ok)) == pytest.approx(1.0)
 
+    # ten such couplers: total -20.0, now the aggregate term dominates
     heavy = {(0, i): -2.0 for i in range(1, 11)}
     assert scale_factor(_ei({0: 0.0}, heavy)) == pytest.approx(20.0 / 18.0)
 
@@ -70,7 +72,7 @@ def test_value_guard_tau_is_exactly_neutral_after_auto_scale() -> None:
         scaled = scale_factor(
             _ei({k: v * tau for k, v in h.items()}, {k: v * tau for k, v in j.items()})
         )
-
+        # the divisor tracks tau exactly, so coefficient/alpha is invariant
         assert scaled == pytest.approx(base * tau, rel=1e-9)
 
 def test_zephyr_h_range_differs_from_pegasus() -> None:
@@ -82,6 +84,7 @@ def test_zephyr_h_range_differs_from_pegasus() -> None:
     assert ranges_for("zephyr")["h_range"] == (-6.0, 6.0)
     assert ranges_for("advantage2_system1")["h_range"] == (-6.0, 6.0)
 
+    # only one aggregate limit exists per generation
     assert ranges_for("pegasus")["per_qubit_coupling_range"] == (-18.0, 15.0)
     assert ranges_for("pegasus")["per_group_coupling_range"] is None
     assert ranges_for("zephyr")["per_qubit_coupling_range"] is None
@@ -93,6 +96,6 @@ def test_alpha_uses_the_generations_h_range() -> None:
     j = {(0, 1): -0.5}
     peg = scale_factor(EmbeddedIsing(h=h, J=j, hardware="pegasus", m=3))
     zep = scale_factor(EmbeddedIsing(h=h, J=j, hardware="zephyr", m=3))
-    assert peg == pytest.approx(6.0 / 4.0)
-    assert zep == pytest.approx(6.0 / 6.0)
+    assert peg == pytest.approx(6.0 / 4.0)  # h saturates Pegasus's [-4, 4]
+    assert zep == pytest.approx(6.0 / 6.0)  # ...but exactly fills Zephyr's [-6, 6]
     assert zep < peg

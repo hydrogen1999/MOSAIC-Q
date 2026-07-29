@@ -16,7 +16,7 @@ def deaggregate(
     for (a, b), weight in ei.J.items():
         ia, ib = owner.get(a), owner.get(b)
         if ia is None or ib is None or ia == ib:
-            continue
+            continue  # chain-internal coupler carries no logical coupling
         key = (ia, ib) if ia < ib else (ib, ia)
         logical_J[key] = logical_J.get(key, 0.0) + weight
     return logical_h, logical_J

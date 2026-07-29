@@ -89,10 +89,10 @@ class GraphSAGE(_NodeGNN):
     def _update(self, h: Tensor, g: Tensor, ctx: dict, ell: int) -> Tensor:
         n, center, other = ctx["n"], ctx["center"], ctx["other"]
         allsub = torch.ones(center.shape[0], dtype=torch.bool, device=h.device)
-        agg = _seg_mean_max(self.msg[ell](h[other]), center, n, allsub)
+        agg = _seg_mean_max(self.msg[ell](h[other]), center, n, allsub)     # (N, 2d)
         return h + self.drop(self.up[ell](torch.cat([h, agg], dim=1)))
 
-PlainGNN = GraphSAGE
+PlainGNN = GraphSAGE   # backward-compat alias (the first-round vanilla baseline)
 
 class GINE(_NodeGNN):
 
@@ -119,7 +119,7 @@ class GATv2(_NodeGNN):
     def _update(self, h: Tensor, g: Tensor, ctx: dict, ell: int) -> Tensor:
         n, center, other, e_of = ctx["n"], ctx["center"], ctx["other"], ctx["e_of"]
         pre = self.lrelu(self.w_s[ell](h[center]) + self.w_t[ell](h[other]) + self.w_e[ell](g[e_of]))
-        score = self.att[ell](pre).squeeze(1)
+        score = self.att[ell](pre).squeeze(1)                              # (M,) GATv2 order
         mx = torch.full((n,), NEG_INF, device=h.device).scatter_reduce(0, center, score, reduce="amax",
                                                                         include_self=True)
         ex = (score - mx[center]).exp()
