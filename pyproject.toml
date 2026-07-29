@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chisel"
+version = "0.1.0"
+description = "Hardware-aware inference attack on the minor-embedding compilation layer of quantum annealers"
+requires-python = ">=3.12"
+dependencies = [
+  "numpy>=1.26",
+  "networkx>=3.0",
+  "scipy>=1.11",
+  "scikit-learn>=1.5",
+  "torch>=2.0",
+  "joblib>=1.3",
+  "matplotlib>=3.7",
+  "pyyaml>=6.0",
+  "dimod>=0.12",
+  "minorminer>=0.2.13",
+  "dwave-networkx>=0.8",
+  "dwave-system>=1.23",
+  "dwave-samplers>=1.3",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"chisel.data" = ["*.json"]

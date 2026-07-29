@@ -1,0 +1,29 @@
+# Task 8: scale RQ1 into a statistical result.
+# chain_strength is deliberately absent -> embed_problem uses Ocean's
+# uniform_torque_compensation, i.e. what a real client actually submits.
+experiment: rq1_sweep
+# unit = every problem coupler is exactly 1.0 (an artefact that hands a magnitude-based
+# attack perfect bimodality); uniform/logunif spread the couplings so the attack must
+# cope with a real distribution. logunif is the heavy tail = hardest case.
+# Problem/weight models. `mis` is the realistic workload class: a CONSTRAINED problem as
+# a penalty QUBO -> discrete, massively repeated coefficients + linear biases + the
+# BINARY->SPIN conversion. That is what real annealing users submit.
+weights: [unit, uniform, logunif, mis]
+families: [complete, er, geometric, sbm]
+# sizes: [10, 14, 20] previously. That range sits ENTIRELY inside a singleton-rich regime
+# that does not extrapolate: at n=20 roughly half the logical variables embed to SINGLE-qubit
+# chains (near-tree structure, treewidth ~9), and by n=300 that collapses to ~1% even with
+# mean degree held fixed. Any conclusion drawn only from [10,14,20] describes a regime a real
+# workload leaves immediately, and a do-nothing baseline scores ~50% there on bare recall.
+# 60 and 150 straddle the transition; 20 is retained as the small-host reference point.
+sizes: [20, 60, 150]
+topologies:
+  - {hardware: pegasus, m: 6}
+  # Zephyr's h_range is [-6, 6], NOT Pegasus's [-4, 4] -- read from the live solver, not the
+  # docs' family table. hardware.ranges_for() dispatches on this name; do not assume they match.
+  - {hardware: zephyr, m: 4}
+  # the real deployed chip: Advantage_system4's working graph, 13 dead qubits, 205 dead
+  # couplers, reconstructed offline from a cached defect list (no API token needed).
+  - {hardware: advantage_system4, m: 0}
+seeds: [0, 1, 2, 3, 4]
+sigma: 0.5

@@ -1,0 +1,3 @@
+# Task 1 scaffold smoke config. Real experiment configs arrive in later tasks.
+experiment: smoke
+note: "scaffold smoke run — writes a manifest and exits"
