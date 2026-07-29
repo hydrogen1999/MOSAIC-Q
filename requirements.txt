@@ -11,3 +11,4 @@ minorminer>=0.2.13
 dwave-networkx>=0.8
 dwave-system>=1.23
 dwave-samplers>=1.3
+pytest>=7.0

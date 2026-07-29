@@ -64,3 +64,9 @@ Architecture-model coverage across all (application, defense) cells:
 python -m experiments.inversion1_defense.coverage_eval \
     --model models/attack_v3_universal/model.pt --out runs/coverage.json
 ```
+
+## Tests
+
+```
+python -m pytest
+```
