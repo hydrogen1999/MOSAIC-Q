@@ -12,3 +12,21 @@ dist/
 .ruff_cache/
 .DS_Store
 runs/
+
+# Local configuration and provider credentials
+.env
+.env.*
+.dwave/
+dwave.conf
+*.pem
+*.key
+
+# Optional datasets, outputs and local downloads
+/experiments/inversion1_defense/data*/
+/experiments/inversion2_neural/figs/*.npz
+/results/
+/downloads/
+/artifacts/
+*.tar.gz
+/vendor/results/
+/figures/

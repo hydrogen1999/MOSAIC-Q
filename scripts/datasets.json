@@ -1,0 +1,44 @@
+{
+  "mosaic-q-data-big.tar.gz": {
+    "sha256": "da7f4efb3601dfffbc125ee6ecb6bc882d62f9ac1147343d89fe1aaa1c9cd527",
+    "bytes": 15068290,
+    "files": 469,
+    "uncompressed_bytes": 58084909
+  },
+  "mosaic-q-data-v2.tar.gz": {
+    "sha256": "f17ee340462288ba608ea6a133a853e61b07eca817b123070aeb751118c41d3d",
+    "bytes": 15362885,
+    "files": 3537,
+    "uncompressed_bytes": 54595877
+  },
+  "mosaic-q-data-v4.tar.gz": {
+    "sha256": "b4b60cce25e28f588407e682ed3ea5b6bf7107e6ca37d4b50a36a55d77025ffd",
+    "bytes": 37001500,
+    "files": 8001,
+    "uncompressed_bytes": 157235185
+  },
+  "mosaic-q-evaluation.tar.gz": {
+    "sha256": "73ae0040f20a8cd714f8a123e3d9bf1b2c6f96b708be0f097ea1227a3bfcca62",
+    "bytes": 52760537,
+    "files": 2882,
+    "uncompressed_bytes": 240174000
+  },
+  "mosaic-q-qpu.tar.gz": {
+    "sha256": "fb585d354f906065284e86528fc358c9c4668318e0f425422847d50f666180e2",
+    "bytes": 965962,
+    "files": 455,
+    "uncompressed_bytes": 9521949
+  },
+  "mosaic-q-runs.tar.gz": {
+    "sha256": "60b086b205c8e55af1b8a2302d8222fb7fc02dfa9c2b7fa8012e85ecbfcc0096",
+    "bytes": 22667678,
+    "files": 154,
+    "uncompressed_bytes": 26015172
+  },
+  "mosaic-q-strict-inference.tar.gz": {
+    "sha256": "38d338373cf8014c5f0bb301f9002f01f00a3be6af19711f3d76495ce9682bef",
+    "bytes": 7668600,
+    "files": 1451,
+    "uncompressed_bytes": 23141205
+  }
+}

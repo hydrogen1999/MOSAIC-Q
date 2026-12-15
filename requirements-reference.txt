@@ -1,0 +1,17 @@
+# Direct runtime versions recorded for the archived Linux experiments.
+# The original PyTorch build had the +cu128 suffix.
+# Use with pip install -c requirements-reference.txt -e '.[test]'
+numpy==2.5.1
+scipy==1.18.0
+torch==2.11.0
+Pillow==11.3.0
+scikit-learn==1.7.2
+networkx==3.6.1
+dimod==0.12.22
+dwave-system==1.35.0
+dwave-cloud-client==0.14.6
+dwave-networkx==0.8.19
+dwave-samplers==1.8.0
+minorminer==0.2.22
+PyYAML==6.0.3
+joblib==1.5.3

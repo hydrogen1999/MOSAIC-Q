@@ -1,0 +1,50 @@
+{
+  "aero3.jpg": {
+    "sha256": "1c407146f8762b3b14a7953ff9bc4c01ed64c467d7277122e769bf7e816017a4",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/aero3.jpg"
+  },
+  "apple.jpg": {
+    "sha256": "e86879de3d9a807dedc742a8f464f39e6b74bbb531a1fba3583155d94997d1cd",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/apple.jpg"
+  },
+  "baboon.jpg": {
+    "sha256": "1a1dd18d78eec44420af3b0b7f08ee3d41c982916cae3ce203d7ff35d754cc0f",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/baboon.jpg"
+  },
+  "basketball1.png": {
+    "sha256": "ba06f6701f7260998b430c39b6557f775497e6ce7b1a74f0b7ea6af371bf54a6",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/basketball1.png"
+  },
+  "board.jpg": {
+    "sha256": "4c9a24ba67138ad5486d550f586cc5dd1161be112f1c1bea336d6c550cdf255f",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/board.jpg"
+  },
+  "building.jpg": {
+    "sha256": "742a1baad62ac82e91e718e77eedf7e85c2eddc4badfb8c87c6cbc86c45a8b07",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/building.jpg"
+  },
+  "butterfly.jpg": {
+    "sha256": "34a99716b78ded10eae87b4880de739d3e68cc7dd1a96812bb28f469d5eeaea8",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/butterfly.jpg"
+  },
+  "fruits.jpg": {
+    "sha256": "9c031d80a1c52da5eca790db896baffec6a7e52bf786cdb7bbfca5c7f880e6a1",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/fruits.jpg"
+  },
+  "home.jpg": {
+    "sha256": "23b8cf46a1965d0ec33459b875aed43187802834db49e0daa9fa2cc842e9d8d2",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/home.jpg"
+  },
+  "messi5.jpg": {
+    "sha256": "1d570e49654e84c7a943918537bd9e5e1ef82920152e147c834006e235be97c9",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/messi5.jpg"
+  },
+  "orange.jpg": {
+    "sha256": "152c20d2f380ac985de25e474e1a5f06ed34b932191342099b8272a63a15a079",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/orange.jpg"
+  },
+  "starry_night.jpg": {
+    "sha256": "accda7a19a90f22a4a922fdc8c230167d7abf5f80882171e2cee125c5f12481d",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/starry_night.jpg"
+  }
+}

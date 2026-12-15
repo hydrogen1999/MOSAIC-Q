@@ -26,7 +26,7 @@ from experiments.inversion2_neural.tree_decoder import group_via_tree, load_tree
 CHIP, M = "advantage_system4", 16
 HERE = os.path.dirname(__file__)
 V3_PATH = os.path.join(HERE, "..", "inversion1_defense", "models", "attack_v3_universal", "model.pt")
-V2B_PATH = os.path.join(HERE, "runs", "inv2_v2b", "decoder_v2b.pt")
+V2B_PATH = os.path.join(HERE, "models", "v2b_pairwise", "decoder_v2b.pt")
 V2C_PATH = os.path.join(HERE, "models", "v2c_trees", "decoder_gbm.joblib")
 
 def load_v3(path=V3_PATH):

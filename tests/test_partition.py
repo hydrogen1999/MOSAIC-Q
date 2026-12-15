@@ -22,13 +22,16 @@ def test_do_nothing_scores_exactly_zero_on_ari_and_ami() -> None:
     assert s["ari"] == pytest.approx(0.0, abs=1e-6)
     assert s["ami"] == pytest.approx(0.0, abs=1e-6)
 
-def test_the_banned_metric_flatters_the_do_nothing_baseline() -> None:
-
-    ei, _gt, truth, qubits = _instance()
+def test_singleton_baseline_can_have_high_recall_and_low_precision() -> None:
+    # Freeze the partition because embedding heuristics vary across platforms.
+    qubits = list(range(6))
+    truth = [frozenset(c) for c in [(0,), (1,), (2, 3), (4, 5)]]
     s = partition_scores(singleton_baseline(qubits), truth, qubits)
-    assert s["chain_recall"] > 0.4  # flattering
-    assert s["chain_precision"] < 0.4  # while precision exposes it
+    assert s["chain_recall"] == 0.5
+    assert s["chain_precision"] == pytest.approx(2 / 6, abs=1e-4)
     assert s["recall_floor"] == s["chain_recall"]
+    assert s["multi_only_recall"] == 0.0
+
 
 def test_perfect_recovery_scores_one_everywhere() -> None:
     ei, _gt, truth, qubits = _instance()
